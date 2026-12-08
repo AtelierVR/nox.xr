@@ -37,6 +37,8 @@ namespace Nox.XR.Runtime.Settings {
 		private const string MaxDistanceKey = "settings.xr.menu.max_distance";
 		private const string AnchorKey      = "settings.xr.menu.anchor";
 		private const string RecallKey      = "settings.xr.menu.recall";
+		private const string DistanceKey    = "settings.xr.menu.distance";
+		private const string RotationKey    = "settings.xr.menu.rotation";
 
 		/// <summary>Distance after which the panel is brought back in front of the view, in metres.</summary>
 		public const float DefaultMaxDistance = 5f;
@@ -52,6 +54,8 @@ namespace Nox.XR.Runtime.Settings {
 		public static readonly NoxEvent<float> MaxDistanceChanged = new();
 		public static readonly NoxEvent<XRMenuAnchor> AnchorChanged = new();
 		public static readonly NoxEvent<XRMenuRecall> RecallChanged = new();
+		public static readonly NoxEvent<float> DistanceChanged = new();
+		public static readonly NoxEvent<float> RotationChanged = new();
 
 		/// <summary>
 		/// How far, in metres (times the player scale), the panel may stay away from the player.
@@ -74,6 +78,59 @@ namespace Nox.XR.Runtime.Settings {
 		/// <summary>Whether a limit is applied at all (<see cref="NoLimit"/> disables it).</summary>
 		public static bool HasMaxDistance
 			=> MaxDistance > NoLimit;
+
+		/// <summary>Distance in front of the view where the menu opens, in metres.</summary>
+		public const float DefaultDistance = 0.35f;
+
+		public const float MinDistance = 0.2f;
+
+		public const float MaxDistanceValue = 1.5f;
+
+		/// <summary>Tilt of the panel away from the look-at, in degrees.</summary>
+		public const float DefaultRotation = 0f;
+
+		public const float MinRotation = 0f;
+
+		public const float MaxRotation = 80f;
+
+		/// <summary>Height under the eye level the panel is dropped to, in metres.</summary>
+		public const float Drop = 0.15f;
+
+		/// <summary>Distance in front of the view, in metres, scaled by the player when placed.</summary>
+		public static float Distance {
+			get => NormalizeDistance(Config.Load().Get(DistanceKey, DefaultDistance));
+			set {
+				var config   = Config.Load();
+				var oldValue = NormalizeDistance(config.Get(DistanceKey, DefaultDistance));
+				var newValue = NormalizeDistance(value);
+				if (Mathf.Approximately(oldValue, newValue))
+					return;
+				config.Set(DistanceKey, newValue);
+				config.Save();
+				DistanceChanged.Invoke(newValue);
+			}
+		}
+
+		/// <summary>Tilt away from vertical, in degrees.</summary>
+		public static float Rotation {
+			get => NormalizeRotation(Config.Load().Get(RotationKey, DefaultRotation));
+			set {
+				var config   = Config.Load();
+				var oldValue = NormalizeRotation(config.Get(RotationKey, DefaultRotation));
+				var newValue = NormalizeRotation(value);
+				if (Mathf.Approximately(oldValue, newValue))
+					return;
+				config.Set(RotationKey, newValue);
+				config.Save();
+				RotationChanged.Invoke(newValue);
+			}
+		}
+
+		public static float NormalizeDistance(float value)
+			=> Mathf.Clamp(value, MinDistance, MaxDistanceValue);
+
+		public static float NormalizeRotation(float value)
+			=> Mathf.Clamp(value, MinRotation, MaxRotation);
 
 		/// <summary>What the panel is anchored to while it is shown.</summary>
 		public static XRMenuAnchor Anchor {

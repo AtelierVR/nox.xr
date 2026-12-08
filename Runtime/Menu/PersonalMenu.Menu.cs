@@ -86,8 +86,8 @@ namespace Nox.XR.Menu {
 
 		/// <summary>Distance in front of the view where the menu opens, in metres.</summary>
 		public float Distance {
-			get => distance;
-			set => distance = Mathf.Max(0.1f, value);
+			get => MenuSettings.Distance;
+			set => MenuSettings.Distance = value;
 		}
 
 
@@ -186,8 +186,43 @@ namespace Nox.XR.Menu {
 			if (!TryGetHeadFrame(out var position, out var rotation))
 				return;
 
-			transform.SetPositionAndRotation(position + rotation * Vector3.forward * distance, rotation);
+			var unit  = PlayerScale;
+			var basis = Basis(position);
+			var center = basis + rotation * new Vector3(
+				0f,
+				-MenuSettings.Drop * unit,
+				MenuSettings.Distance * unit
+			);
+
+			transform.SetPositionAndRotation(
+				center,
+				Quaternion.LookRotation(center - basis, Vector3.up)
+					* Quaternion.Euler(MenuSettings.Rotation, 0f, 0f));
 			Anchor();
+		}
+
+		/// <summary>
+		/// Point the panel is placed from and looks at: the column of the base part of the player, at the height of
+		/// the eye. Only the height comes from the camera, everything else is the base part.
+		/// </summary>
+		private Vector3 Basis(Vector3 eye) {
+			var origin = Origin;
+			var ground = origin ? origin.position : eye;
+
+			return new Vector3(ground.x, eye.y, ground.z);
+		}
+
+		/// <summary>
+		/// Scale of the player, applied to every distance so the panel keeps the same reach for a smaller or
+		/// taller avatar. Falls back to <c>1</c> when the origin is degenerate.
+		/// </summary>
+		public float PlayerScale {
+			get {
+				var scale = Origin.lossyScale;
+				var unit  = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
+
+				return unit < 0.01f ? 1f : unit;
+			}
 		}
 
 		/// <summary>
@@ -230,6 +265,11 @@ namespace Nox.XR.Menu {
 		/// this is what stops the rig from dragging it around. Held by a hand, it follows the hand instead and
 		/// this leaves it alone.
 		/// </para>
+		/// <para>
+		/// The pose is only written when it changes: the panel root carries the world space canvas of the menu, and
+		/// writing its transform re-batches that whole canvas. An anchored panel that does not move would rebuild
+		/// the menu on every frame for nothing.
+		/// </para>
 		/// </summary>
 		private void UpdateAnchor() {
 			if (!_hasAnchor || Held)
@@ -242,28 +282,48 @@ namespace Nox.XR.Menu {
 				return;
 			}
 
+			var target = transform.position;
+
 			switch (MenuSettings.Anchor) {
 				case XRMenuAnchor.Head:
 					if (!TryGetHeadFrame(out var headPosition, out var headRotation))
 						return;
 
-					transform.SetPositionAndRotation(
-						headPosition + headRotation * _anchorHeadPosition,
-						headRotation * _anchorHeadRotation);
+					target = Basis(headPosition) + headRotation * _anchorHeadPosition;
 					break;
 
 				case XRMenuAnchor.Player:
-					var playerTransform = Origin;
-
-					transform.SetPositionAndRotation(
-						playerTransform.TransformPoint(_anchorLocalPosition),
-						playerTransform.rotation * _anchorLocalRotation);
+					target = Origin.TransformPoint(_anchorLocalPosition);
 					break;
 
 				default:
-					transform.SetPositionAndRotation(_anchorPosition, _anchorRotation);
+					target = _anchorPosition;
 					break;
 			}
+
+			SetPose(target, _anchorRotation);
+		}
+
+		/// <summary>Move below which the panel is where it has to be: a tenth of a micrometre is invisible.</summary>
+		private const float PositionEpsilon = 1e-13f;
+
+		/// <summary>Same for the rotation: this dot product is far below a pixel of difference.</summary>
+		private const float RotationEpsilon = 1f - 1e-12f;
+
+		/// <summary>
+		/// Writes the pose of the panel, and only when it differs from the one it already has: the same write on every
+		/// frame dirties the canvas of the menu on every frame.
+		/// </summary>
+		private void SetPose(Vector3 position, Quaternion rotation) {
+			var current = transform;
+
+			var unmoved = (position - current.position).sqrMagnitude < PositionEpsilon;
+			var unturned = Quaternion.Dot(rotation, current.rotation) > RotationEpsilon;
+
+			if (unmoved && unturned)
+				return;
+
+			current.SetPositionAndRotation(position, rotation);
 		}
 
 		/// <summary>
@@ -297,7 +357,7 @@ namespace Nox.XR.Menu {
 			if (distanceToPlayer <= reachLimit || distanceToPlayer < 1e-4f)
 				return;
 
-			transform.position = reachOrigin + offset / distanceToPlayer * reachLimit;
+			SetPose(reachOrigin + offset / distanceToPlayer * reachLimit, transform.rotation);
 			Anchor();
 		}
 
@@ -316,13 +376,9 @@ namespace Nox.XR.Menu {
 			var reference = camera
 				? camera.transform
 				: Origin;
-			var scale = Origin.lossyScale;
-			var unit = Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.z));
-			if (unit < 0.01f)
-				unit = 1f;
 
 			origin = reference.position;
-			limit *= unit;
+			limit *= PlayerScale;
 			return (transform.position - origin).sqrMagnitude > limit * limit;
 		}
 

@@ -1,6 +1,5 @@
 using System.Threading;
 using Cysharp.Threading.Tasks;
-using Nox.Interactions;
 using Nox.UI;
 using Nox.XR.Runtime;
 using UnityEngine;
@@ -43,10 +42,6 @@ namespace Nox.XR.Menu {
 
 		/// <summary>Raised when the menu is hidden.</summary>
 		public UnityEvent<PersonalMenu> Closed = new();
-
-		[Header("Placement")]
-		[SerializeField, Tooltip("Distance in front of the view where the menu opens, in metres.")]
-		private float distance = 0.5f;
 
 		/// <summary>Menu built by the UI mod into <see cref="Container"/>, or <c>null</c> while it does not exist.</summary>
 		private IMenu _menu;
