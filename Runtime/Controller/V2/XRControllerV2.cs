@@ -120,6 +120,8 @@ namespace Nox.XR.Controller.V2 {
 			binder.Player = player;
 
 			SetupMenu();
+			SetupKeyboard();
+			SetupPanels();
 			SetupUi();
 			SetupInteraction();
 			SetupCalibration();
