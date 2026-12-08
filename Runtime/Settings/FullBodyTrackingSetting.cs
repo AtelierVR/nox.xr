@@ -43,7 +43,7 @@ namespace Nox.XR.Runtime.Settings {
 
 		protected override void OnValueChanged(bool value) {
 			Value = value;
-			Widgets.CalibrationWidget.Refresh();
+			Client.RefreshWidgets();
 			Changed.Invoke(value);
 		}
 
@@ -51,3 +51,4 @@ namespace Nox.XR.Runtime.Settings {
 			=> RefreshEditable();
 	}
 }
+

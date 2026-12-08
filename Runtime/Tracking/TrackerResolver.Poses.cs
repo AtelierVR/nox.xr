@@ -69,11 +69,11 @@ namespace Nox.XR.Runtime.Tracking {
 			RefreshTrackers();
 
 			if (!string.IsNullOrEmpty(trackerId)) {
-				for (var i = 0; i < Trackers.Count; i++) {
-					if (!string.Equals(Trackers[i].Id, trackerId, System.StringComparison.OrdinalIgnoreCase))
+				for (var i = 0; i < _trackers.Count; i++) {
+					if (!string.Equals(_trackers[i].Id, trackerId, System.StringComparison.OrdinalIgnoreCase))
 						continue;
 
-					pose = Trackers[i];
+					pose = _trackers[i];
 					return true;
 				}
 			}
@@ -87,14 +87,14 @@ namespace Nox.XR.Runtime.Tracking {
 			RefreshTrackers();
 
 			var current = 0;
-			for (var i = 0; i < Trackers.Count; i++) {
-				if (CalibrationService.IsTrackerClaimed(Trackers[i].Id))
+			for (var i = 0; i < _trackers.Count; i++) {
+				if (CalibrationService.IsTrackerClaimed(_trackers[i].Id))
 					continue;
 
 				if (current++ != index)
 					continue;
 
-				pose = Trackers[i];
+				pose = _trackers[i];
 				return true;
 			}
 
@@ -133,11 +133,11 @@ namespace Nox.XR.Runtime.Tracking {
 
 		private static bool TryFindTracker(string id, out TrackerPose tracker) {
 			if (!string.IsNullOrEmpty(id)) {
-				for (var i = 0; i < Trackers.Count; i++) {
-					if (!string.Equals(Trackers[i].Id, id, System.StringComparison.OrdinalIgnoreCase))
+				for (var i = 0; i < _trackers.Count; i++) {
+					if (!string.Equals(_trackers[i].Id, id, System.StringComparison.OrdinalIgnoreCase))
 						continue;
 
-					tracker = Trackers[i];
+					tracker = _trackers[i];
 					return true;
 				}
 			}
@@ -152,7 +152,7 @@ namespace Nox.XR.Runtime.Tracking {
 				return;
 
 			_trackersFrame = Time.frameCount;
-			Get(Trackers, excludeHanded: true, excludeControllers: !CalibrationManager.IncludeControllerFlaggedTrackers);
+			Get(_trackers, excludeHanded: true, excludeControllers: !CalibrationManager.IncludeControllerFlaggedTrackers);
 		}
 
 	}

@@ -1,7 +1,4 @@
 using System.Collections.Generic;
-using Nox.CCK.Entities;
-using Nox.CCK.XR;
-using CalibrationService = Nox.XR.Calibration.Calibration;
 using Nox.XR.Runtime.Loaders;
 using Nox.XR.Trackers;
 using UnityEngine;
@@ -14,12 +11,23 @@ namespace Nox.XR.Runtime.Tracking {
 	/// hence no calibration. Poses are cached once per frame and deduplicated by serial.
 	/// </summary>
 	public static partial class TrackerResolver {
-		private static readonly List<TrackerPose> Trackers = new();
+		private static readonly List<TrackerPose> _trackers = new();
+		private static readonly List<ITrackerProvider> _providerCache = new();
 		private static int _trackersFrame = -1;
+		private static int _providersFrame = -1;
 
-		/// <summary>Providers exposed by the loaded XR loaders, in loader order.</summary>
+		/// <summary>
+		/// Providers exposed by the loaded XR loaders, in loader order.
+		/// <para>
+		/// The list is resolved once per frame and shared: it is read by every part of the rig, several times per
+		/// frame, and building it on each read allocated a list plus the closures of the duplicate check.
+		/// </para>
+		/// </summary>
 		public static List<ITrackerProvider> Providers() {
-			var providers = new List<ITrackerProvider>();
+			if (_providersFrame == Time.frameCount && _providerCache.Count > 0)
+				return _providerCache;
+
+			_providerCache.Clear();
 
 			foreach (var loader in XRLoaderManager.Providers) {
 				ITrackerProvider trackers;
@@ -30,11 +38,27 @@ namespace Nox.XR.Runtime.Tracking {
 					continue;
 				}
 
-				if (trackers != null && providers.TrueForAll(p => p.Id != trackers.Id))
-					providers.Add(trackers);
+				if (trackers == null)
+					continue;
+
+				var known = false;
+
+				for (var i = 0; i < _providerCache.Count; i++) {
+					if (_providerCache[i].Id != trackers.Id)
+						continue;
+
+					known = true;
+					break;
+				}
+
+				if (!known)
+					_providerCache.Add(trackers);
 			}
 
-			return providers;
+			if (_providerCache.Count > 0)
+				_providersFrame = Time.frameCount;
+
+			return _providerCache;
 		}
 	}
 }

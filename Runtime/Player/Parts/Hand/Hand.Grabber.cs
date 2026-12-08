@@ -150,7 +150,7 @@ namespace Nox.XR.Player {
 			set => grabHighlightMaterial = value;
 		}
 
-		/// <summary>Colliders of the hand and of the player body a held object has to ignore.</summary>
+		/// <summary>Colliders of the hand holding an object: what that object has to ignore.</summary>
 		public IReadOnlyList<Collider> BodyColliders
 			=> _grabBodyColliders;
 
@@ -346,24 +346,20 @@ namespace Nox.XR.Player {
 				out contact
 			);
 
-		/// <summary>Recollects the colliders of the hand (and of the player) a held object has to ignore.</summary>
+		/// <summary>
+		/// Recollects the colliders of this hand, the ones a held object has to ignore. Only the hand that holds
+		/// the object is taken: the other hand keeps colliding with it, so it cannot pass through what the
+		/// player carries.
+		/// </summary>
 		public void RebuildBody() {
 			_grabBodyColliders.Clear();
 			_handColliders.Clear();
 
 			GetComponentsInChildren(true, _handColliders);
 
-			var player = Player;
-			if (player?.BodyColliders != null) {
-				var colliders = player.BodyColliders;
-				for (var i = 0; i < colliders.Count; i++)
-					if (colliders[i])
-						_grabBodyColliders.Add(colliders[i]);
-			}
-
 			for (var i = 0; i < _handColliders.Count; i++) {
 				var collider = _handColliders[i];
-				if (collider && !_grabBodyColliders.Contains(collider))
+				if (collider)
 					_grabBodyColliders.Add(collider);
 			}
 		}
