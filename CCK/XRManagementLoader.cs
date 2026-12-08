@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEngine.XR;
@@ -63,12 +64,15 @@ namespace Nox.CCK.XR {
 				return false;
 			}
 
-			// XR Management démarre le premier loader de la liste qui répond : mettre le nôtre en
-			// tête est le seul moyen de garantir que c'est bien lui qui démarre (et seulement lui).
-			if (!Promote(manager, loader))
+			var loaders = manager.activeLoaders?.ToList();
+			if (!Isolate(manager, loader))
 				return false;
 
-			return await StartCore(loader);
+			try {
+				return await StartCore(loader);
+			} finally {
+				Restore(manager, loaders);
+			}
 		}
 
 		/// <summary>
@@ -106,9 +110,6 @@ namespace Nox.CCK.XR {
 				await manager.InitializeLoader().ToUniTask();
 			}
 
-			// XR Management appelle déjà `XRLoader.Initialize()` en retenant le premier loader qui
-			// répond : ne pas rappeler cette méthode ici, un loader n'est pas idempotent (OpenVR
-			// recréerait ses sous-systèmes).
 			var loader = manager.activeLoader;
 			if (!loader) {
 				Logger.LogError(expected != null
@@ -130,22 +131,43 @@ namespace Nox.CCK.XR {
 		}
 
 		/// <summary>
-		/// Place <paramref name="loader"/> en tête de la liste configurée, en gardant les autres
-		/// loaders derrière lui (l'ordre est celui de XR Plug-in Management, pas une copie locale).
+		/// Makes <paramref name="loader"/> the only loader XR Management may initialize, so a loader
+		/// that cannot start is not followed by a second full initialization of another one.
+		/// <para>
+		/// While the loader is running, <see cref="Configured{T}"/> keeps searching the list of all
+		/// loaders, and that list must never be a local copy: the order belongs to XR Plug-in
+		/// Management. This is why the list is not permanently reduced.
+		/// </para>
 		/// </summary>
-		private static bool Promote(XRManagerSettings manager, XRLoader loader) {
+		private static bool Isolate(XRManagerSettings manager, XRLoader loader) {
 			var loaders = manager.activeLoaders;
-			if (loaders == null || loaders.Count == 0 || loaders[0] == loader)
+			if (loaders != null && loaders.Count == 1 && loaders[0] == loader)
 				return true;
 
-			var reordered = loaders.Where(l => l != loader).ToList();
-			reordered.Insert(0, loader);
-
-			if (manager.TrySetLoaders(reordered))
+			if (manager.TrySetLoaders(new List<XRLoader> { loader }))
 				return true;
 
-			Logger.LogError($"Could not move XR loader '{loader.name}' to the front of the loader list.");
+			Logger.LogError($"Could not restrict the XR loader list to '{loader.name}'.");
 			return false;
+		}
+
+		/// <summary>Puts back the loader list XR Management had before <see cref="Isolate"/>.</summary>
+		private static void Restore(XRManagerSettings manager, List<XRLoader> loaders) {
+			if (manager == null || loaders == null || loaders.Count == 0)
+				return;
+
+			var current = manager.activeLoaders;
+			var same    = current != null && current.Count == loaders.Count;
+
+			if (same)
+				for (var i = 0; i < loaders.Count && same; i++)
+					same = current[i] == loaders[i];
+
+			if (same)
+				return;
+
+			if (!manager.TrySetLoaders(loaders))
+				Logger.LogWarning("Could not restore the XR loader list after initialization.");
 		}
 
 		/// <summary>

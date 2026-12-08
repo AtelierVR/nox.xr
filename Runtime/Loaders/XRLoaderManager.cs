@@ -34,7 +34,7 @@ namespace Nox.XR.Runtime.Loaders {
 		/// <summary>Raised when <see cref="Provider"/> changes (loader started or stopped).</summary>
 		public static readonly NoxEvent<IXRLoaderProvider> ProviderChanged = new();
 
-		public static bool IsRunning 
+		public static bool IsRunning
 			=> Provider != null;
 
 		/// <summary>
@@ -46,12 +46,31 @@ namespace Nox.XR.Runtime.Loaders {
 		/// <see cref="Start"/> l'ignore si ce n'est pas le cas et poursuit la chaîne.
 		/// </para>
 		/// </summary>
-		public static IReadOnlyList<IXRLoaderProvider> Providers
-			=> Discovered
-				.Append(Fallback)
-				.OrderByDescending(p => XRLoaderPreference.IsPreferred(p.Id))
-				.ThenByDescending(p => p.Priority)
-				.ToList();
+		public static IReadOnlyList<IXRLoaderProvider> Providers {
+			get {
+				if (_providers != null && _providersRevision == Revision)
+					return _providers;
+
+				_providersRevision = Revision;
+				_providers = Discovered
+					.Append(Fallback)
+					.OrderByDescending(p => XRLoaderPreference.IsPreferred(p.Id))
+					.ThenByDescending(p => p.Priority)
+					.ToList();
+
+				return _providers;
+			}
+		}
+
+		private static List<IXRLoaderProvider> _providers;
+		private static int _providersRevision = -1;
+
+		/// <summary>Bumped whenever the discovered list changes, so <see cref="Providers"/> is only rebuilt then.</summary>
+		public static int Revision { get; private set; }
+
+		/// <summary>Drops the cached provider order, so the next read sorts the providers again.</summary>
+		public static void Invalidate()
+			=> Revision++;
 
 		/// <summary>
 		/// Scanne les mods chargés à la recherche de <see cref="IXRLoaderProvider"/>.
@@ -59,6 +78,8 @@ namespace Nox.XR.Runtime.Loaders {
 		/// </summary>
 		public static void Discover(IModAPI modAPI) {
 			Discovered.Clear();
+			Revision++;
+
 			if (modAPI == null)
 				return;
 

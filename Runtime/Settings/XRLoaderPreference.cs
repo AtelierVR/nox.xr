@@ -37,6 +37,8 @@ namespace Nox.XR.Runtime.Settings {
 
 				config.Set(ConfigKey, wanted);
 				config.Save();
+
+				Nox.XR.Runtime.Loaders.XRLoaderManager.Invalidate();
 			}
 		}
 
