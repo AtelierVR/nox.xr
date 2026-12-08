@@ -61,13 +61,8 @@ namespace Nox.XR.Interactions {
 		[SerializeField, Range(0f, 2f), Tooltip("How far a finger that stays extended while the others are closed folds toward the middle one (a pointing index, straightened instead of splayed). 0 leaves the opened pose as authored, 1 makes it parallel to the middle finger. Nothing is applied while the whole hand is opened or on a finger that is folded.")]
 		private float controllerGather = 1f;
 
-		[SerializeField, Tooltip("Log what drives the fingers of this hand: controller mode, live skeleton, raw touch controls, bindings, curls, finger poses and gather angles. Logged only when the state changes, every quarter second at most.")]
-		private bool debugLog = true;
-
 		/// <summary>Spread value at which the fingers keep their opened pose (no abduction applied).</summary>
 		private const float NeutralSpread = 0.5f;
-
-		private const float DebugLogInterval = 0.25f;
 
 		private IHand _source;
 		private HandPhysical _owner;
@@ -75,13 +70,6 @@ namespace Nox.XR.Interactions {
 		private float _spread = NeutralSpread;
 		private bool _posed;
 		private bool _controllerFingers;
-
-		private ITracker _debugTracker;
-		private HandTrackingMode _debugMode;
-		private bool _debugTracked;
-		private bool _debugThumbTouched;
-		private float _nextDebugLog;
-		private string _lastDebugLog;
 
 		/// <summary>Hand part whose fingers are posed.</summary>
 		public Hand HandPart {
@@ -409,25 +397,12 @@ namespace Nox.XR.Interactions {
 		}
 
 		/// <summary>Reads the curls of this hand from the tracker of its rig.</summary>
-		private bool TryReadCurls(out HandFingerCurls curls, out bool pinch) {
-			var tracked = ReadCurls(out curls, out pinch);
-
-			if (debugLog && Time.unscaledTime >= _nextDebugLog) {
-				_nextDebugLog = Time.unscaledTime + DebugLogInterval;
-				LogState(curls, tracked);
-			}
-
-			return tracked;
-		}
+		private bool TryReadCurls(out HandFingerCurls curls, out bool pinch)
+			=> ReadCurls(out curls, out pinch);
 
 		private bool ReadCurls(out HandFingerCurls curls, out bool pinch) {
 			curls = default;
 			pinch = false;
-
-			_debugTracker = null;
-			_debugMode = HandTrackingMode.Controller;
-			_debugTracked = false;
-			_debugThumbTouched = false;
 
 			var provider = XRLoaderManager.Provider?.Features?.Trackers;
 			if (provider == null || !provider.TryGet(hand.Rig.ToIndex(), out var tracker) || tracker == null)
@@ -438,10 +413,6 @@ namespace Nox.XR.Interactions {
 			var features = tracker.Features;
 
 			var controller = features.HasFlag(TrackerFeatures.Buttons) && !features.HasFlag(TrackerFeatures.Handed);
-
-			_debugTracker = tracker;
-			_debugMode = mode;
-			_debugTracked = tracked;
 
 			if (tracked && (!controllerCurls || !controller || mode == HandTrackingMode.Hand)) {
 				curls = skeleton.Curls;
@@ -476,8 +447,6 @@ namespace Nox.XR.Interactions {
 			var trigger = Keybindings.GetFloatValue(left ? XRBinding.FingerLeftIndex : XRBinding.FingerRightIndex);
 			var grip = Keybindings.GetFloatValue(left ? XRBinding.FingerLeftMiddle : XRBinding.FingerRightMiddle);
 			var thumbTouched = IsThumbTouched(tracker, left);
-
-			_debugThumbTouched = thumbTouched;
 
 			curls.Index = Mathf.Clamp01(trigger);
 			curls.Middle = curls.Ring = curls.Little = Mathf.Clamp01(grip);
@@ -515,158 +484,6 @@ namespace Nox.XR.Interactions {
 				|| tracker.Get<bool>(TrackerKeys.Secondary2DAxisClick)
 				|| tracker.Get<bool>(TrackerKeys.PrimaryButton)
 				|| tracker.Get<bool>(TrackerKeys.SecondaryButton);
-		}
-
-		/// <summary>
-		/// Writes what drives the fingers of this hand, when that state changed since the previous log: which
-		/// tracker answered, whether it served a skeleton, the values read for the thumb, the applied curls, the
-		/// gather of every finger and the motion each saved pose allows. Enabled by <c>debugLog</c>.
-		/// </summary>
-		private void LogState(in HandFingerCurls curls, bool tracked) {
-			var message = new System.Text.StringBuilder();
-
-			message.Append("[HandSkeletonPose] ")
-				.Append(hand ? hand.name : "no hand")
-				.Append(" rig=").Append(hand ? hand.Rig.ToString() : "none")
-				.Append(" mode=").Append(_debugMode)
-				.Append(" skeleton=").Append(_debugTracked)
-				.Append(" controllerFingers=").Append(_controllerFingers);
-
-			var tracker = _debugTracker;
-			if (tracker == null) {
-				message.Append(" | no tracker for this rig");
-			} else {
-				message.Append(" | tracker=\"").Append(tracker.Name)
-					.Append("\" id=").Append(tracker.Id)
-					.Append(" rig=").Append(tracker.Rig)
-					.Append(" features=").Append(tracker.Features)
-					.Append(" | raw touch ").Append(DescribeTouch(tracker));
-			}
-
-			message.Append(" | bindings index L/R=")
-				.Append(Keybindings.GetFloatValue(XRBinding.FingerLeftIndex).ToString("0.00"))
-				.Append('/').Append(Keybindings.GetFloatValue(XRBinding.FingerRightIndex).ToString("0.00"))
-				.Append(" grip L/R=")
-				.Append(Keybindings.GetFloatValue(XRBinding.FingerLeftMiddle).ToString("0.00"))
-				.Append('/').Append(Keybindings.GetFloatValue(XRBinding.FingerRightMiddle).ToString("0.00"))
-				.Append(" thumb L/R=")
-				.Append(Keybindings.GetFloatValue(XRBinding.FingerLeftThumb).ToString("0.00"))
-				.Append('/').Append(Keybindings.GetFloatValue(XRBinding.FingerRightThumb).ToString("0.00"));
-
-			message.Append(" | thumbTouched=").Append(_debugThumbTouched)
-				.Append(" curls t=").Append(curls.Thumb.ToString("0.00"))
-				.Append(" i=").Append(curls.Index.ToString("0.00"))
-				.Append(" m=").Append(curls.Middle.ToString("0.00"));
-
-			message.Append(" | devices on this rig:").Append(DescribeDevices());
-			message.Append(" | gather=").Append(controllerGather.ToString("0.00")).Append(DescribeGather());
-			message.Append(" | open->closed").Append(DescribePoses());
-
-			var text = message.ToString();
-			if (text == _lastDebugLog)
-				return;
-
-			_lastDebugLog = text;
-			Logger.Log(text, this, tag: nameof(HandSkeletonPose));
-		}
-
-		/// <summary>
-		/// Every device the provider exposes on this hand's rig. A runtime with hand tracking enabled registers the
-		/// bare hand next to the controller on the same slot; seeing both here tells which one answered.
-		/// </summary>
-		private string DescribeDevices() {
-			var provider = XRLoaderManager.Provider?.Features?.Trackers;
-			var rig = hand ? hand.Rig.ToIndex() : EntityRig.None.ToIndex();
-
-			if (provider == null)
-				return " no provider";
-
-			var builder = new System.Text.StringBuilder();
-			var trackers = provider.Trackers;
-			for (var i = 0; i < trackers.Count; i++) {
-				var candidate = trackers[i];
-				if (candidate == null || candidate.Rig != rig)
-					continue;
-
-				builder.Append(' ').Append(candidate.Name)
-					.Append('[').Append(candidate.Features).Append(']')
-					.Append(ReferenceEquals(candidate, _debugTracker) ? "(used)" : "");
-			}
-
-			return builder.Length == 0 ? " none" : builder.ToString();
-		}
-
-		/// <summary>Raw state of every control the thumb covers, so a missing touch value is visible.</summary>
-		private static string DescribeTouch(ITracker tracker) {			var stick = tracker.Get<Vector2>(TrackerKeys.Primary2DAxis);
-
-			return $"P={tracker.Get<bool>(TrackerKeys.PrimaryTouch)}"
-				   + $" S={tracker.Get<bool>(TrackerKeys.SecondaryTouch)}"
-				   + $" stickTouch={tracker.Get<bool>(TrackerKeys.Primary2DAxisTouch)}"
-				   + $" stickClick={tracker.Get<bool>(TrackerKeys.Primary2DAxisClick)}"
-				   + $" stick=({stick.x:0.00},{stick.y:0.00})"
-				   + $" A={tracker.Get<bool>(TrackerKeys.PrimaryButton)}"
-				   + $" B={tracker.Get<bool>(TrackerKeys.SecondaryButton)}";
-		}
-
-		/// <summary>Angle the gather applies to each finger of this hand, in degrees.</summary>
-		private string DescribeGather() {
-			if (_source == null)
-				return " no hand";
-
-			var fingers = _source.Fingers;
-			if (fingers == null || fingers.Length == 0)
-				return " no finger";
-
-			var palm = _source.Palm ? _source.Palm : hand.transform;
-			var middle = FindFinger(fingers, FingerType.Middle);
-			var builder = new System.Text.StringBuilder();
-
-			for (var i = 0; i < fingers.Length; i++) {
-				var finger = fingers[i];
-				if (finger == null)
-					continue;
-
-				GatherDelta(finger, middle, palm, EffectiveGather(fingers, i), out var degrees);
-				builder.Append(' ').Append(finger.Type).Append('=').Append(degrees.ToString("0.0"));
-			}
-
-			return builder.ToString();
-		}
-
-		/// <summary>Angle of the opened and closed poses of each finger, in degrees: 0 means the pose does nothing.</summary>
-		private string DescribePoses() {
-			if (_source == null)
-				return " no hand";
-
-			var fingers = _source.Fingers;
-			if (fingers == null || fingers.Length == 0)
-				return " no finger";
-
-			var builder = new System.Text.StringBuilder();
-
-			for (var i = 0; i < fingers.Length; i++) {
-				var finger = fingers[i];
-				if (finger == null)
-					continue;
-
-				var open = PoseValues(finger, FingerCurl.Opened);
-				var closed = PoseValues(finger, FingerCurl.Closed);
-				var angle = 0f;
-
-				if (open != null && closed != null)
-					for (var j = 0; j < open.Length && j < closed.Length; j++)
-						angle = Mathf.Max(angle, Quaternion.Angle(open[j], closed[j]));
-
-				builder.Append(' ').Append(finger.Type).Append('=').Append(angle.ToString("0.0"));
-
-				// The thumb is the finger that misbehaves most: its proximal rotation tells an inverted or a
-				// missing pose apart (opened and closed swapped, or both identical).
-				if (finger.Type == FingerType.Thumb && open is { Length: > 0 } && closed is { Length: > 0 })
-					builder.Append("[proximal ").Append(open[0].eulerAngles.ToString("0"))
-						.Append(" -> ").Append(closed[0].eulerAngles.ToString("0")).Append(']');
-			}
-
-			return builder.ToString();
 		}
 
 		private static float CurlOf(FingerType type, in HandFingerCurls curls)
