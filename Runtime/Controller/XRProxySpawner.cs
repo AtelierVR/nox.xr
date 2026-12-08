@@ -39,6 +39,16 @@ namespace Nox.XR.Runtime {
 		}
 
 		/// <summary>
+		/// Gives the OS cursor back. The desktop controller locks it, and the editor can lock it again when the
+		/// Game view regains focus, which leaves no pointer at all while the headset drives the view. XR never
+		/// locks the cursor, it only releases what the desktop left behind.
+		/// </summary>
+		internal static void ReleaseCursor() {
+			Cursor.lockState = CursorLockMode.None;
+			Cursor.visible = true;
+		}
+
+		/// <summary>
 		/// Creates the proxy matching the headset presence: the v2 rig when its prefab carries an
 		/// <see cref="IController"/>, the AutoHand proxy otherwise.
 		/// </summary>

@@ -48,8 +48,34 @@ namespace Nox.XR.Controller.V2 {
 			if (!menu)
 				return;
 
-			menu.Origin = player.transform;
+			menu.Origin = PlayerBasis;
 			menu.View   = player.headCamera;
 		}
+
+		/// <summary>			/// Keeps the two panels of the rig out of each other: both carry a collider so a hand can take them,
+			/// and a keyboard opened under the menu would otherwise push it away or be pushed out of the hand.
+			/// </summary>
+			private void SetupPanels() {
+				if (!menu || !keyboard)
+					return;
+
+				var panels = menu.GetComponentsInChildren<Collider>(true);
+				var boards = keyboard.GetComponentsInChildren<Collider>(true);
+
+				for (var i = 0; i < panels.Length; i++) {
+					for (var j = 0; j < boards.Length; j++) {
+						if (panels[i] && boards[j])
+							Physics.IgnoreCollision(panels[i], boards[j], true);
+					}
+				}
+			}
+
+			/// <summary>		/// Space the panels of the rig are placed from: the base part of the player (its body), not the rig root,
+		/// so a panel is put in front of the body and only takes the height of the eye from the camera.
+		/// </summary>
+		private Transform PlayerBasis
+			=> player.body
+				? player.body.transform
+				: player.transform;
 	}
 }

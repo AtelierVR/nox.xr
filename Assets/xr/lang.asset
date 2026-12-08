@@ -137,6 +137,16 @@ MonoBehaviour:
       value: "Teleport In Front"
     - key: settings.entry.xr.menu.recall.option.clamp
       value: "Keep In Range"
+    - key: settings.entry.xr.menu.distance.label
+      value: "Menu Distance"
+    - key: settings.entry.xr.menu.rotation.label
+      value: "Menu Tilt"
+    - key: settings.group.xr.keyboard.label
+      value: "Keyboard"
+    - key: settings.entry.xr.keyboard.distance.label
+      value: "Keyboard Distance"
+    - key: settings.entry.xr.keyboard.rotation.label
+      value: "Keyboard Tilt"
     - key: settings.range.value.meters
       value: "{0} m"
     - key: terminal.command.xr.description
@@ -269,6 +279,16 @@ MonoBehaviour:
       value: "Téléporter devant"
     - key: settings.entry.xr.menu.recall.option.clamp
       value: "Garder à portée"
+    - key: settings.entry.xr.menu.distance.label
+      value: "Distance du menu"
+    - key: settings.entry.xr.menu.rotation.label
+      value: "Inclinaison du menu"
+    - key: settings.group.xr.keyboard.label
+      value: "Clavier"
+    - key: settings.entry.xr.keyboard.distance.label
+      value: "Distance du clavier"
+    - key: settings.entry.xr.keyboard.rotation.label
+      value: "Inclinaison du clavier"
     - key: settings.range.value.meters
       value: "{0} m"
     - key: terminal.command.xr.description

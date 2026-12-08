@@ -82,6 +82,7 @@ namespace Nox.XR.Runtime {
 				?.GetInstance<INameplateAPI>();
 
 		private EventSubscription[] _events = Array.Empty<EventSubscription>();
+		private static uint[]       _documents = Array.Empty<uint>();
 
 		public bool IsRunning
 			=> XRLoaderManager.IsRunning;
@@ -127,9 +128,10 @@ namespace Nox.XR.Runtime {
 			Instance = this;
 
 			_events = new[] {
-				CoreAPI.EventAPI.Subscribe("widget_request", OnWidgetRequest),
 				CoreAPI.EventAPI.Subscribe("controller_changed", OnCurrentControllerChanged)
 			};
+
+			RegisterWidgets();
 
 			if (!Settings.EnableXRSetting.Value) {
 				Logger.LogWarning("VR disabled by setting or --no-vr flag.");
@@ -139,9 +141,14 @@ namespace Nox.XR.Runtime {
 			await Enter();
 		}
 
-        public async UniTask OnDisposeClientAsync() {
-			StandUpWidget.Hide();
-			CalibrationWidget.Hide();
+		public async UniTask OnDisposeClientAsync() {
+			var documents = UiAPI?.Documents;
+
+			if (documents != null)
+				foreach (var document in _documents)
+					documents.Unregister(document);
+
+			_documents = Array.Empty<uint>();
 
 			foreach (var e in _events)
 				CoreAPI?.EventAPI.Unsubscribe(e);
@@ -155,23 +162,28 @@ namespace Nox.XR.Runtime {
 		#region Loader Actions
 
 		public async UniTask Enter() {
+			await UniTask.NextFrame();
+
 			if (!await XRLoaderManager.Start(CoreAPI?.ModAPI)) {
 				CoreAPI.LoggerAPI.LogError("XR loader failed to initialize.");
 				return;
 			}
 
+			Application.focusChanged -= OnApplicationFocusChanged;
+			Application.focusChanged += OnApplicationFocusChanged;
+
 			XRInputs.DeviceConnected.AddListener(OnDeviceConnected);
 			XRInputs.DeviceDisconnected.AddListener(OnDeviceDisconnected);
 			XRInputs.DeviceConfigChanged.AddListener(OnDeviceConfigChanged);
 
-			// Already present devices also arrive in a burst: same deferred handling.
 			ScheduleHeadsetWatch();
 
-			// The loader state drives several XR settings (the Start VR label...).
 			SettingsNotifier.NotifyUpdated(null);
 		}
 
 		public async UniTask Quit() {
+			Application.focusChanged -= OnApplicationFocusChanged;
+
 			if (!XRLoaderManager.IsRunning) {
 				CoreAPI.LoggerAPI.LogWarning("No XR initialized.");
 				return;
@@ -181,7 +193,6 @@ namespace Nox.XR.Runtime {
 			XRInputs.DeviceDisconnected.RemoveListener(OnDeviceDisconnected);
 			XRInputs.DeviceConfigChanged.RemoveListener(OnDeviceConfigChanged);
 
-			// The session devices are all about to disconnect: stop the watch.
 			_deviceWatchVersion++;
 
 			await XRProxySpawner.RemoveProxy();
@@ -237,7 +248,7 @@ namespace Nox.XR.Runtime {
 				return;
 
 			// The usable tracker count may have changed with the burst.
-			CalibrationWidget.Refresh();
+			RegisterWidgets();
 
 			try {
 				var hasHeadset = XRInputs.HasHeadset;
@@ -262,33 +273,44 @@ namespace Nox.XR.Runtime {
 		#region Widget
 
 		/// <summary>
-		/// Provides the mod widgets to the requesting page. The request expects every widget of the mod: the
-		/// page collects one entry per callback call.
+		/// Registers the widgets of the mod: a registration change makes the menus resolve them again, so the
+		/// ones that depend on the current controller appear or disappear.
 		/// </summary>
-		private static void OnWidgetRequest(EventData context) {
-			if (!context.TryGet(0, out int mid)) return;
-			if (!context.TryGet(1, out RectTransform parent)) return;
+		private static void RegisterWidgets() {
+			var documents = UiAPI?.Documents;
 
-			var menu = UiAPI?.Get<IMenu>(mid);
-			if (menu == null) return;
+			if (documents == null)
+				return;
 
-			if (StandUpWidget.TryMake(menu, parent, out var widget) && widget.Item2 != null)
-				context.Callback(widget.Item2, widget.Item1);
+			foreach (var document in _documents)
+				documents.Unregister(document);
 
-			if (CalibrationWidget.TryMake(menu, parent, out widget) && widget.Item2 != null)
-				context.Callback(widget.Item2, widget.Item1);
+			_documents = new[] {
+				documents.Register(StandUpWidget.Generator()),
+				documents.Register(CalibrationWidget.Generator())
+			};
 		}
 
-		/// <summary>Adds or removes the widgets when the current controller changes.</summary>
+		/// <summary>Registers the widgets again when the current controller changes.</summary>
 		private static void OnCurrentControllerChanged(EventData context) {
-			if (context.TryGet<IXRController>(0, out var _)) {
-				StandUpWidget.Show();
-				CalibrationWidget.Refresh();
-			} else {
-				StandUpWidget.Hide();
-				CalibrationWidget.Hide();
-			}
+			RegisterWidgets();
+
+			if (XRProxySpawner.IsProxyCurrent())
+				XRProxySpawner.ReleaseCursor();
 		}
+
+		/// <summary>
+		/// Releases the cursor again when the window regains the focus while an XR proxy runs: the desktop
+		/// controller, or the editor, can lock it at that moment.
+		/// </summary>
+		private static void OnApplicationFocusChanged(bool focused) {
+			if (focused && XRProxySpawner.IsProxyCurrent())
+				XRProxySpawner.ReleaseCursor();
+		}
+
+		/// <summary>Registers the widgets again when what makes them available changes.</summary>
+		internal static void RefreshWidgets()
+			=> RegisterWidgets();
 
 		#endregion
 	}

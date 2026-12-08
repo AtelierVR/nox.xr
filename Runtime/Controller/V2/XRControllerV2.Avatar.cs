@@ -193,12 +193,27 @@ namespace Nox.XR.Controller.V2 {
 				await SetAvatar(loading);
 
 				var identifier = Client.UserAPI?.Current?.Avatar;
+				var saved      = false;
+
+				if (identifier == null || !identifier.Value.IsValid()) {
+					identifier = SavedAvatar();
+					saved      = true;
+				}
+
 				if (identifier == null || !identifier.Value.IsValid()) {
 					Logger.LogWarning("The current user has no avatar: keeping the loading avatar.", this, tag: nameof(XRControllerV2));
 					return loading;
 				}
 
-				var avatar = await LoadAvatar(avatarAPI, identifier.Value, arguments, token);
+				var avatar = await LoadAvatar(
+					avatarAPI,
+					identifier.Value,
+					arguments,
+					token,
+					saved
+						? SavedAvatarHash()
+						: null
+				);
 				if (avatar == null)
 					return loading;
 
@@ -218,8 +233,26 @@ namespace Nox.XR.Controller.V2 {
 			IAvatarAPI avatarAPI,
 			Identifier identifier,
 			Dictionary<string, object> arguments,
-			CancellationToken token
+			CancellationToken token,
+			string cachedHash = null
 		) {
+			if (!string.IsNullOrEmpty(cachedHash) && avatarAPI.HasInCache(cachedHash)) {
+				var cached = await avatarAPI.LoadFromCache(cachedHash, arguments, null, token);
+				if (token.IsCancellationRequested) {
+					if (cached != null)
+						await cached.Dispose();
+
+					return null;
+				}
+
+				if (cached != null) {
+					cached.Identifier = identifier;
+					cached.Owner = Client.UserAPI?.Current?.Identifier
+						?? Identifier.Invalid;
+					return cached;
+				}
+			}
+
 			var asset = await avatarAPI.ResolveBundle(identifier, token);
 			if (token.IsCancellationRequested)
 				return null;
@@ -256,6 +289,20 @@ namespace Nox.XR.Controller.V2 {
 				?? Identifier.Invalid;
 			return avatar;
 		}
+
+		/// <summary>
+		/// Avatar kept in the configuration by the avatar mod. Without a session there is no account to read, so the
+		/// local player uses that entry and spawns with its avatar instead of the loading one.
+		/// </summary>
+		private static Identifier? SavedAvatar() {
+			var raw = Config.Load().Get<string>(new[] { "avatar", "id" });
+			return string.IsNullOrEmpty(raw)
+				? null
+				: Identifier.Parse(raw);
+		}
+
+		private static string SavedAvatarHash()
+			=> Config.Load().Get<string>(new[] { "avatar", "hash" });
 
 		/// <summary>
 		/// Parents an avatar to the avatar container and configures it (tracking parameters, size).
