@@ -280,10 +280,16 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2004486751155944971, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7080326820018042093}
+    - targetCorrespondingSourceObject: {fileID: 2004486751155944971, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1478523690123456702}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4957046277587712715, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1853507263416935423}
+    - targetCorrespondingSourceObject: {fileID: 4957046277587712715, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1478523690123456703}
   m_SourcePrefab: {fileID: 100100000, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
 --- !u!4 &1577801076163734772 stripped
 Transform:
@@ -322,3 +328,47 @@ MonoBehaviour:
   Closed:
     m_PersistentCalls:
       m_Calls: []
+--- !u!1 &1478523690123456701
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1478523690123456702}
+  m_Layer: 0
+  m_Name: KeyboardAnchor
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1478523690123456702
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1478523690123456701}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.30071, y: 0, z: 0, w: 0.95372}
+  m_LocalPosition: {x: 0, y: -0.1, z: -0.02}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1577801076163734772}
+  m_LocalEulerAnglesHint: {x: 35, y: 0, z: 0}
+--- !u!114 &1478523690123456703
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5403986396654217268}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 641d08162ed5a384493e503afc42f6f6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Nox.UI.Runtime::Nox.UI.Keyboards.KeyboardAnchor
+  _socket: {fileID: 1478523690123456702}
