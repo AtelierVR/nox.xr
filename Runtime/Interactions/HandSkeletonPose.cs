@@ -4,10 +4,10 @@ using Nox.XR.Bindings;
 using Nox.XR.Player;
 using Nox.XR.Runtime;
 using Nox.XR.Runtime.Loaders;
+using Nox.XR.Runtime.Tracking;
 using Nox.XR.Trackers;
 using UnityEngine;
 using EntityRig = Nox.CCK.Entities.EntityRig;
-using Logger = Nox.CCK.Utils.Logger;
 
 namespace Nox.XR.Interactions {
 	/// <summary>
@@ -55,8 +55,8 @@ namespace Nox.XR.Interactions {
 		[SerializeField, Tooltip("Maximum abduction of the fingers for a fully fanned hand, in degrees (spread = 1). The middle stays neutral, the sides move by ±this angle. Negative flips the direction.")]
 		private float spreadAngle = 10f;
 
-		[SerializeField, Tooltip("Drive the fingers of a controller from its analog axes (trigger, grip, touch) instead of the skeleton the runtime reports for that hand. Disable it to follow a hand-tracking accessory such as a UDCAP on an Index.")]
-		private bool controllerCurls = true;
+		[SerializeField, Tooltip("Drive the fingers of a controller from its analog axes (trigger, grip, touch) instead of the skeleton the runtime reports for that hand. Off by default: a controller that tracks a hand (UDCAP, Index) follows its real fingers, and the axes are only used when no skeleton is tracked.")]
+		private bool controllerCurls;
 
 		[SerializeField, Range(0f, 2f), Tooltip("How far a finger that stays extended while the others are closed folds toward the middle one (a pointing index, straightened instead of splayed). 0 leaves the opened pose as authored, 1 makes it parallel to the middle finger. Nothing is applied while the whole hand is opened or on a finger that is folded.")]
 		private float controllerGather = 1f;
@@ -70,6 +70,8 @@ namespace Nox.XR.Interactions {
 		private float _spread = NeutralSpread;
 		private bool _posed;
 		private bool _controllerFingers;
+		private bool _skeletonDriven;
+		private HandSkeleton _skeleton;
 
 		/// <summary>Hand part whose fingers are posed.</summary>
 		public Hand HandPart {
@@ -183,6 +185,8 @@ namespace Nox.XR.Interactions {
 
 			GetLateralSpan(fingers, palm, out var lateralCenter, out var lateralHalfSpan);
 			var middle = FindFinger(fingers, FingerType.Middle);
+			var left = hand.Rig == EntityRig.LeftHand;
+			var space = TrackerResolver.TrackingSpace();
 
 			for (var i = 0; i < fingers.Length && i < _curls.Length; i++) {
 				var finger = fingers[i];
@@ -198,9 +202,11 @@ namespace Nox.XR.Interactions {
 				if (_curls[i] > 0.001f)
 					stillPosed = true;
 
-				var abduction = _controllerFingers
-					? GatherDelta(finger, middle, palm, EffectiveGather(fingers, i), out _)
-					: ProximalDelta(finger, palm, lateralCenter, lateralHalfSpan);
+				var abduction = _skeletonDriven
+					? SkeletonDelta(finger, palm, _skeleton, left, space, _curls[i])
+					: _controllerFingers
+						? GatherDelta(finger, middle, palm, EffectiveGather(fingers, i), out _)
+						: ProximalDelta(finger, palm, lateralCenter, lateralHalfSpan);
 
 				Apply(finger, _curls[i], tracked && pinch && IsPinchFinger(finger.Type), abduction);
 			}
@@ -369,6 +375,128 @@ namespace Nox.XR.Interactions {
 		}
 
 		/// <summary>
+		/// Lateral angle of the real finger, measured from the palm axis of the skeleton and applied on top of the
+		/// avatar's opened pose. Each finger is retargeted on its own, including when it is folded: the lateral
+		/// component of the proximal bone is untouched by the flexion, so moving a finger sideways moves the avatar
+		/// one even in a fist, and a pointing index follows the real finger instead of a shared fan.
+		/// <para>
+		/// The skeleton reference is the index-pinky axis of its palm, sign aligned on the avatar palm right axis;
+		/// the avatar reference is the palm right axis. Subtracting the avatar rest angle keeps the two hand
+		/// conventions out of the result: only the angle of the finger in its own palm plane is transferred. The
+		/// angle is read with a dot product (a sine), never by projecting the bone direction on the palm plane: a
+		/// flexed bone points out of that plane, where the projected angle collapses.
+		/// </para>
+		/// <para>
+		/// The sine itself still collapses when the bone folds onto the palm (a fist measures a few degrees
+		/// whatever the real splay), and the rest angle of a splayed finger is then subtracted from that noise:
+		/// the delta fades out with the flexion instead of swinging the finger across the palm.
+		/// </para>
+		/// </summary>
+		private static Quaternion SkeletonDelta(IFinger finger, Transform palm, in HandSkeleton skeleton, bool left, Transform space, float flexion) {
+			if (finger == null || !palm || finger.Type == FingerType.Thumb)
+				return Quaternion.identity;
+
+			var index = FingerIndexOf(finger.Type);
+			if (index < 0)
+				return Quaternion.identity;
+
+			var proximal = finger.Proximal;
+			if (!proximal || !proximal.parent)
+				return Quaternion.identity;
+
+			if (!skeleton.TryGetJoint(HandRig.Wrist(left), out var wrist)
+				|| !skeleton.TryGetJoint(HandRig.Bone(left, 1, 0), out var indexBase)
+				|| !skeleton.TryGetJoint(HandRig.Bone(left, 4, 0), out var pinkyBase)
+				|| !skeleton.TryGetJoint(HandRig.Bone(left, index, 0), out var from)
+				|| !skeleton.TryGetJoint(HandRig.Bone(left, index, 1), out var to))
+				return Quaternion.identity;
+
+			var normal = Vector3.Cross(indexBase.Position - wrist.Position, pinkyBase.Position - wrist.Position);
+			var direction = to.Position - from.Position;
+			var lateral = indexBase.Position - pinkyBase.Position;
+
+			if (space) {
+				normal = space.rotation * normal;
+				direction = space.rotation * direction;
+				lateral = space.rotation * lateral;
+			}
+
+			if (normal.sqrMagnitude < 1e-10f || direction.sqrMagnitude < 1e-10f || lateral.sqrMagnitude < 1e-10f)
+				return Quaternion.identity;
+
+			normal.Normalize();
+			if (Vector3.Dot(normal, palm.forward) < 0f)
+				normal = -normal;
+
+			lateral = Vector3.ProjectOnPlane(lateral, normal);
+			if (lateral.sqrMagnitude < 1e-10f)
+				return Quaternion.identity;
+
+			lateral.Normalize();
+
+			var palmRight = Vector3.ProjectOnPlane(palm.right, palm.forward);
+			if (palmRight.sqrMagnitude < 1e-10f)
+				return Quaternion.identity;
+
+			palmRight.Normalize();
+
+			if (Vector3.Dot(lateral, palmRight) < 0f)
+				lateral = -lateral;
+
+			var skeletonAbduction = Mathf.Asin(Mathf.Clamp(Vector3.Dot(direction.normalized, lateral), -1f, 1f)) * Mathf.Rad2Deg;
+
+			if (!TryRestWorld(finger, out var rest))
+				return Quaternion.identity;
+
+			var avatarAbduction = Mathf.Asin(Mathf.Clamp(Vector3.Dot(rest.normalized, palmRight), -1f, 1f)) * Mathf.Rad2Deg;
+			var delta = Mathf.Clamp(skeletonAbduction - avatarAbduction, -MAX_SKELETON_ABDUCTION, MAX_SKELETON_ABDUCTION);
+			delta *= Mathf.Clamp01(1f - flexion);
+
+			if (Mathf.Abs(delta) < 0.01f)
+				return Quaternion.identity;
+
+			var axis = proximal.parent.InverseTransformDirection(palm.forward);
+			if (axis.sqrMagnitude < 1e-10f)
+				return Quaternion.identity;
+
+			return Quaternion.AngleAxis(-delta, axis.normalized);
+		}
+
+		/// <summary>Direction the finger grows in at its opened pose, in world space.</summary>
+		private static bool TryRestWorld(IFinger finger, out Vector3 direction) {
+			direction = default;
+
+			var proximal = finger.Proximal;
+			var next = finger.Intermediate ? finger.Intermediate : finger.Distal;
+
+			if (!proximal || !next || !proximal.parent)
+				return false;
+
+			var offset = proximal.InverseTransformPoint(next.position);
+			if (offset.sqrMagnitude < 1e-10f)
+				return false;
+
+			var open = PoseValues(finger, FingerCurl.Opened);
+			var rest = open is { Length: > 0 } ? open[0] : Quaternion.identity;
+
+			direction = proximal.parent.TransformDirection((rest * offset).normalized);
+			return direction.sqrMagnitude > 1e-10f;
+		}
+
+		private static int FingerIndexOf(FingerType type)
+			=> type switch {
+				FingerType.Thumb => 0,
+				FingerType.Index => 1,
+				FingerType.Middle => 2,
+				FingerType.Ring => 3,
+				FingerType.Pinky => 4,
+				_ => -1
+			};
+
+		/// <summary>Largest abduction retargeted from the skeleton, in degrees.</summary>
+		private const float MAX_SKELETON_ABDUCTION = 60f;
+
+		/// <summary>
 		/// Abduction of a finger at its proximal joint, around the palm normal. The coefficient is negative
 		/// on one side of the palm and positive on the other, so a rising spread fans the fingers apart and a
 		/// falling one brings them together, whatever the handedness of the rig.
@@ -403,6 +531,7 @@ namespace Nox.XR.Interactions {
 		private bool ReadCurls(out HandFingerCurls curls, out bool pinch) {
 			curls = default;
 			pinch = false;
+			_skeletonDriven = false;
 
 			var provider = XRLoaderManager.Provider?.Features?.Trackers;
 			if (provider == null || !provider.TryGet(hand.Rig.ToIndex(), out var tracker) || tracker == null)
@@ -418,14 +547,20 @@ namespace Nox.XR.Interactions {
 				curls = skeleton.Curls;
 				pinch = mode == HandTrackingMode.Hand && curls.Pinch >= pinchThreshold;
 				_controllerFingers = false;
+				_skeletonDriven = true;
+				_skeleton = skeleton;
 				return true;
 			}
 
-			if (!controller || !controllerCurls) {
+			_skeletonDriven = false;
+
+			if (!controller) {
 				_controllerFingers = false;
 				return false;
 			}
 
+			// No live skeleton: the axes are the only source for a controller, even when the skeleton
+			// is preferred, otherwise the fingers would stay frozen.
 			_controllerFingers = true;
 			ApplyControllerCurls(ref curls, tracker, hand.Rig == EntityRig.LeftHand);
 			return true;
