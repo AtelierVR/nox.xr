@@ -30,11 +30,6 @@
       "register": "git+https://github.com/AtelierVR/nox.xr.openxr.git"
     },
     {
-      "id": "xr.openvr",
-      "type": "recommends",
-      "register": "git+https://github.com/AtelierVR/nox.xr.openvr.git"
-    },
-    {
       "id": "controllers",
       "type": "depends",
       "version": ">=1.0.0",

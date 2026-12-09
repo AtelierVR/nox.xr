@@ -254,7 +254,12 @@ namespace Nox.XR.Player {
 			=> true;
 
 		protected virtual void UpdateTurn(float deltaTime) {
-			if (Mathf.Abs(_turningAxis) <= turnDeadzone)
+			var released = Mathf.Abs(_turningAxis) <= turnDeadzone;
+
+			if (released || Mathf.Abs(_turningAxis) < turnResetzone)
+				_axisReset = true;
+
+			if (released)
 				return;
 
 			var snap = rotationType == PlayerRotationType.Snap;
@@ -298,9 +303,6 @@ namespace Nox.XR.Player {
 				_axisReset = false;
 			} else
 				OnSmoothTurn?.Invoke(this);
-
-			if (Mathf.Abs(_turningAxis) < turnResetzone)
-				_axisReset = true;
 		}
 
 		private void NotifyTurn(float angle) {
