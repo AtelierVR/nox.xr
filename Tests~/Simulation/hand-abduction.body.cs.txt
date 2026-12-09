@@ -1,0 +1,61 @@
+var normal = Vector3.forward;
+var lateral = Vector3.right;
+var forward = Vector3.up;
+
+System.Func<Vector3, Vector3, float> measure = (dir, side) =>
+	Mathf.Asin(Mathf.Clamp(Vector3.Dot(dir.normalized, side), -1f, 1f)) * Mathf.Rad2Deg;
+
+System.Func<float, float, Vector3> direction = (abd, flex) =>
+	Quaternion.AngleAxis(-flex, lateral) * (Quaternion.AngleAxis(abd, -normal) * forward);
+
+var lines = new System.Collections.Generic.List<string>();
+var maxDelta = 0f;
+var maxApply = 0f;
+var maxApplyNeg = 0f;
+var worst = "";
+
+var restAbd = 10f;
+var restDir = direction(restAbd, 0f);
+var restAngle = measure(restDir, lateral);
+
+foreach (var flex in new[] { 0f, 30f, 45f, 60f, 90f }) {
+	foreach (var abd in new[] { -40f, -20f, 0f, 20f, 40f }) {
+		var dir = direction(abd, flex);
+		var skeletonAngle = measure(dir, lateral);
+		var delta = skeletonAngle - restAngle;
+
+		var applied = Quaternion.AngleAxis(delta, normal) * restDir;
+		var appliedNeg = Quaternion.AngleAxis(-delta, normal) * restDir;
+
+		var errDelta = Mathf.Abs(delta - (abd - restAbd));
+		var errApply = Mathf.Abs(measure(applied, lateral) - skeletonAngle);
+		var errApplyNeg = Mathf.Abs(measure(appliedNeg, lateral) - skeletonAngle);
+
+		if (errDelta > maxDelta) { maxDelta = errDelta; worst = $"flex={flex} abd={abd} delta={delta:F3}"; }
+		if (errApply > maxApply) maxApply = errApply;
+		if (errApplyNeg > maxApplyNeg) maxApplyNeg = errApplyNeg;
+
+		lines.Add($"flex={flex,5:F1} abd={abd,6:F1} | delta={delta,8:F3} err={errDelta,7:F3} | apply err={errApply,7:F3} applyNeg err={errApplyNeg,7:F3}");
+	}
+}
+
+var pinkyRest = 29f;
+var pinkyFist = 3f;
+var pinkyRaw = pinkyFist - pinkyRest;
+var pinkyOpenDelta = pinkyRaw * Mathf.Clamp01(1f - 0f);
+var pinkyFistDelta = pinkyRaw * Mathf.Clamp01(1f - 1f);
+
+lines.Add($"pinky rest={pinkyRest} fist={pinkyFist} raw={pinkyRaw:F3} open={pinkyOpenDelta:F3} fist={pinkyFistDelta:F3}");
+
+return new {
+	okNew = maxDelta < 0.5f,
+	maxDeltaError = maxDelta,
+	worst,
+	maxApplyError = maxApply,
+	maxApplyNegError = maxApplyNeg,
+	applySign = maxApply <= maxApplyNeg ? "positive" : "negative",
+	okFistFade = Mathf.Abs(pinkyFistDelta) < 1e-3f && Mathf.Abs(pinkyOpenDelta) > 10f,
+	pinkyRaw,
+	pinkyFistDelta,
+	lines
+};
