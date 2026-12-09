@@ -1,72 +1,59 @@
+using System;
 using Nox.CCK.Events;
 using Nox.CCK.Utils;
-using UnityEngine;
 
 namespace Nox.XR.Runtime.Settings {
+	/// <summary>How the keyboard decides to attach itself to the socket the menu offers for it.</summary>
+	public enum XRKeyboardAnchorMode {
+		/// <summary>Attaches only when the keyboard would open behind the field it types into.</summary>
+		Auto,
+
+		/// <summary>Always attaches to the socket, whatever the distance.</summary>
+		Teleport,
+
+		/// <summary>Never attaches: the keyboard stays where it is placed in front of the view.</summary>
+		Forward
+	}
+
 	/// <summary>
-	/// Placement of the on-screen keyboard, persisted in the config: how far in front of the player it opens
-	/// and how much it is tilted back. It is always dropped by <see cref="Drop"/> under the eye level, which is
-	/// what puts it at finger height. The values, the persistence and the events live here;
-	/// <see cref="KeyboardDistanceSetting"/> and <see cref="KeyboardRotationSetting"/> are UI adapters only.
+	/// Keyboard options persisted in the config: whether and when the panel is attached to the socket of the
+	/// menu. <see cref="KeyboardAnchorSetting"/> is a UI adapter only; the value, the persistence and the
+	/// event live here.
 	/// </summary>
 	public static class KeyboardSettings {
-		private const string DistanceKey = "settings.xr.keyboard.distance";
-		private const string RotationKey = "settings.xr.keyboard.rotation";
+		private const string ANCHOR_KEY = "settings.xr.keyboard.anchor";
 
-		/// <summary>Distance in front of the player where the keyboard opens, in metres.</summary>
-		public const float DefaultDistance = 0.22f;
+		public static readonly NoxEvent<XRKeyboardAnchorMode> AnchorChanged = new();
 
-		public const float MinDistance = 0.2f;
-
-		public const float MaxDistance = 1.5f;
-
-		/// <summary>Tilt of the keyboard away from the look-at, in degrees.</summary>
-		public const float DefaultRotation = 0f;
-
-		public const float MinRotation = 0f;
-
-		public const float MaxRotation = 80f;
-
-		/// <summary>Height under the eye level the keyboard is dropped to, in metres.</summary>
-		public const float Drop = 0.37f;
-
-		public static readonly NoxEvent<float> DistanceChanged = new();
-		public static readonly NoxEvent<float> RotationChanged = new();
-
-		/// <summary>Distance in front of the player, in metres, scaled by the player when placed.</summary>
-		public static float Distance {
-			get => NormalizeDistance(Config.Load().Get(DistanceKey, DefaultDistance));
+		/// <summary>Whether and when the keyboard is attached to the socket of the menu when it opens.</summary>
+		public static XRKeyboardAnchorMode Anchor {
+			get => Parse(Config.Load().Get(ANCHOR_KEY, Key(XRKeyboardAnchorMode.Auto)));
 			set {
-				var config   = Config.Load();
-				var oldValue = NormalizeDistance(config.Get(DistanceKey, DefaultDistance));
-				var newValue = NormalizeDistance(value);
-				if (Mathf.Approximately(oldValue, newValue))
+				var config = Config.Load();
+				var oldValue = Parse(config.Get(ANCHOR_KEY, Key(XRKeyboardAnchorMode.Auto)));
+				if (oldValue == value)
 					return;
-				config.Set(DistanceKey, newValue);
+				config.Set(ANCHOR_KEY, Key(value));
 				config.Save();
-				DistanceChanged.Invoke(newValue);
+				AnchorChanged.Invoke(value);
 			}
 		}
 
-		/// <summary>Tilt away from vertical, in degrees.</summary>
-		public static float Rotation {
-			get => NormalizeRotation(Config.Load().Get(RotationKey, DefaultRotation));
-			set {
-				var config   = Config.Load();
-				var oldValue = NormalizeRotation(config.Get(RotationKey, DefaultRotation));
-				var newValue = NormalizeRotation(value);
-				if (Mathf.Approximately(oldValue, newValue))
-					return;
-				config.Set(RotationKey, newValue);
-				config.Save();
-				RotationChanged.Invoke(newValue);
-			}
+		/// <summary>String stored in the config (<c>"auto"</c> / <c>"teleport"</c> / <c>"forward"</c>).</summary>
+		public static string Key(XRKeyboardAnchorMode mode)
+			=> mode switch {
+				XRKeyboardAnchorMode.Teleport => "teleport",
+				XRKeyboardAnchorMode.Forward => "forward",
+				_ => "auto"
+			};
+
+		/// <summary>Inverse of <see cref="Key"/>; any unknown value falls back to <see cref="XRKeyboardAnchorMode.Auto"/>.</summary>
+		public static XRKeyboardAnchorMode Parse(string value) {
+			if (string.Equals(value, "teleport", StringComparison.OrdinalIgnoreCase))
+				return XRKeyboardAnchorMode.Teleport;
+			if (string.Equals(value, "forward", StringComparison.OrdinalIgnoreCase))
+				return XRKeyboardAnchorMode.Forward;
+			return XRKeyboardAnchorMode.Auto;
 		}
-
-		public static float NormalizeDistance(float value)
-			=> Mathf.Clamp(value, MinDistance, MaxDistance);
-
-		public static float NormalizeRotation(float value)
-			=> Mathf.Clamp(value, MinRotation, MaxRotation);
 	}
 }

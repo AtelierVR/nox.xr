@@ -49,6 +49,9 @@ namespace Nox.XR.Runtime {
 		[SerializeField, Tooltip("Camera the panel is placed in front of. Defaults to the main camera.")]
 		private Camera _view;
 
+		[SerializeField, Tooltip("Anchor of the panel, aligned with the socket the target offers.")]
+		private Transform _anchor;
+
 		/// <summary>Style references the layout is sized with, so the keyboard follows the theme.</summary>
 		private static readonly string PaddingStyle = "@dimen/edge-body";
 
@@ -102,6 +105,7 @@ namespace Nox.XR.Runtime {
 		private float _nextWatch;
 		private Vector3 _localPosition;
 		private bool _hasAnchor;
+		private bool _attached;
 		private float _depth;
 		private float _canvasDepth;
 

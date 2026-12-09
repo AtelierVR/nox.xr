@@ -18,9 +18,13 @@ namespace Nox.XR.Controller.V2 {
 
 		/// <summary>
 		/// Binds the keyboard to this rig: it is placed in front of the same view as the menu, at finger
-		/// distance and anchored on the player. Called once the player is known (see <c>Awake</c>).
+		/// distance and anchored on the player, and it can attach itself to the socket an input offers.
+		/// Called once the player is known (see <c>Awake</c>).
 		/// </summary>
 		private void SetupKeyboard() {
+			if (!keyboard)
+				return;
+
 			keyboard.Origin = PlayerBasis;
 			keyboard.View   = player.headCamera;
 		}

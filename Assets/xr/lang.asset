@@ -143,10 +143,14 @@ MonoBehaviour:
       value: "Menu Tilt"
     - key: settings.group.xr.keyboard.label
       value: "Keyboard"
-    - key: settings.entry.xr.keyboard.distance.label
-      value: "Keyboard Distance"
-    - key: settings.entry.xr.keyboard.rotation.label
-      value: "Keyboard Tilt"
+    - key: settings.entry.xr.keyboard.anchor.label
+      value: "Anchor On Menu"
+    - key: settings.entry.xr.keyboard.anchor.option.auto
+      value: "Auto"
+    - key: settings.entry.xr.keyboard.anchor.option.teleport
+      value: "Always Teleport"
+    - key: settings.entry.xr.keyboard.anchor.option.forward
+      value: "Always In Front"
     - key: settings.range.value.meters
       value: "{0} m"
     - key: terminal.command.xr.description
@@ -285,10 +289,14 @@ MonoBehaviour:
       value: "Inclinaison du menu"
     - key: settings.group.xr.keyboard.label
       value: "Clavier"
-    - key: settings.entry.xr.keyboard.distance.label
-      value: "Distance du clavier"
-    - key: settings.entry.xr.keyboard.rotation.label
-      value: "Inclinaison du clavier"
+    - key: settings.entry.xr.keyboard.anchor.label
+      value: "Ancrage sur le menu"
+    - key: settings.entry.xr.keyboard.anchor.option.auto
+      value: "Auto"
+    - key: settings.entry.xr.keyboard.anchor.option.teleport
+      value: "Toujours téléporter"
+    - key: settings.entry.xr.keyboard.anchor.option.forward
+      value: "Toujours devant"
     - key: settings.range.value.meters
       value: "{0} m"
     - key: terminal.command.xr.description

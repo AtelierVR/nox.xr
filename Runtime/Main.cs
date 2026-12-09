@@ -70,7 +70,8 @@ namespace Nox.XR.Runtime {
 				new SmoothTurnSpeedSetting(),
 				new MaxMenuDistanceSetting(),
 				new MenuAnchorSetting(),
-				new MenuRecallSetting()
+				new MenuRecallSetting(),
+				new KeyboardAnchorSetting()
 			};
 
 			foreach (var setting in _settings)
