@@ -54,8 +54,7 @@
     "Nox.Network", "Nox.Assets", "Nox.CCK.Assets",
     "Nox.Control",
     "Nox.CCK.Control",
-    "Nox.Terminal"
-  ],
+    "Nox.Terminal"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

@@ -1,29 +1,40 @@
 {
-	"name": "Nox.XR.Player",
-	"rootNamespace": "Nox.XR.Player",
-	"references": [
-		"Nox.CCK",
-		"Nox.CCK.Entities",
-                "Nox.CCK.Interactions",
-		"Nox.CCK.XR",
-		"Nox.Interactions",
-		"Nox.XR",
-		"Nox.XR.Runtime",
-		"Nox.XR.Calibration",
-		"Nox.Avatars.Hand",
-		"Nox.UI",
-		"Nox.CCK.UI",
-		"UniTask",
-		"Unity.XR.CoreUtils",
-		"Unity.XR.Interaction.Toolkit"
-	],
-	"includePlatforms": [],
-	"excludePlatforms": [],
-	"allowUnsafeCode": false,
-	"overrideReferences": false,
-	"precompiledReferences": [],
-	"autoReferenced": true,
-	"defineConstraints": [],
-	"versionDefines": [],
-	"noEngineReferences": false
+    "name":  "Nox.XR.Player",
+    "rootNamespace":  "Nox.XR.Player",
+    "references":  [
+                       "Nox.CCK",
+                       "Nox.CCK.Entities",
+                       "Nox.CCK.Interactions",
+                       "Nox.CCK.XR",
+                       "Nox.Interactions",
+                       "Nox.XR",
+                       "Nox.XR.Runtime",
+                       "Nox.XR.Calibration",
+                       "Nox.Avatars.Hand",
+                       "Nox.UI",
+                       "Nox.CCK.UI",
+                       "UniTask",
+                       "Unity.XR.CoreUtils",
+                       "Unity.XR.Interaction.Toolkit",
+                       "Nox.CCK.Assets"
+                   ],
+    "includePlatforms":  [
+
+                         ],
+    "excludePlatforms":  [
+
+                         ],
+    "allowUnsafeCode":  false,
+    "overrideReferences":  false,
+    "precompiledReferences":  [
+
+                              ],
+    "autoReferenced":  true,
+    "defineConstraints":  [
+
+                          ],
+    "versionDefines":  [
+
+                       ],
+    "noEngineReferences":  false
 }

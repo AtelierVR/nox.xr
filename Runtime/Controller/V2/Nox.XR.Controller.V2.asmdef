@@ -28,8 +28,7 @@
         "Nox.XR.Menu",
         "UniTask",
         "Unity.XR.CoreUtils",
-        "Unity.XR.Interaction.Toolkit"
-    ],
+        "Unity.XR.Interaction.Toolkit"],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,

@@ -6,8 +6,7 @@
     "UniTask",
     "Nox.XR",
     "Unity.XR.CoreUtils",
-    "Unity.XR.Management"
-  ],
+    "Unity.XR.Management"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

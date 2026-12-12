@@ -6,8 +6,7 @@
     "Nox.CCK.Entities",
     "UniTask",
     "Unity.XR.Management",
-    "Unity.InputSystem"
-  ],
+    "Unity.InputSystem"],
   "includePlatforms": [],
   "excludePlatforms": [],
   "allowUnsafeCode": false,

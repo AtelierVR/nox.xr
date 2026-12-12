@@ -283,6 +283,15 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2004486751155944971, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1478523690123456702}
+    - targetCorrespondingSourceObject: {fileID: 2004486751155944971, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7000000000000002}
+    - targetCorrespondingSourceObject: {fileID: 2004486751155944971, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7000000000000006}
+    - targetCorrespondingSourceObject: {fileID: 2004486751155944971, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7000000000000008}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 4957046277587712715, guid: 2c5a53dd7d3ebe140b6ed9b1a6c832a6, type: 3}
       insertIndex: -1
@@ -322,6 +331,15 @@ MonoBehaviour:
   _body: {fileID: 3305080013445349541}
   _origin: {fileID: 0}
   _view: {fileID: 0}
+  _cameraView: {fileID: 7000000000000003}
+  _cameras:
+  - key: behind
+    minNearClipPlane: 0.01
+    frame: {fileID: 7000000000000006}
+  - key: front
+    minNearClipPlane: 0.01
+    frame: {fileID: 7000000000000008}
+  _cameraKey: behind
   Opened:
     m_PersistentCalls:
       m_Calls: []
@@ -372,3 +390,78 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Nox.UI.Runtime::Nox.UI.Keyboards.KeyboardAnchor
   _socket: {fileID: 1478523690123456702}
+--- !u!1 &7000000000000001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7000000000000002}
+  - component: {fileID: 7000000000000003}
+  m_Layer: 0
+  m_Name: MenuCameraView
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7000000000000002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7000000000000001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1577801076163734772}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!20 &7000000000000003
+Camera:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7000000000000001}
+  m_Enabled: 0
+  serializedVersion: 2
+  m_ClearFlags: 1
+  m_BackGroundColor: {r: 0.19215687, g: 0.3019608, b: 0.4745098, a: 0}
+  m_projectionMatrixMode: 1
+  m_GateFitMode: 2
+  m_FOVAxisMode: 0
+  m_SensorSize: {x: 36, y: 24}
+  m_LensShift: {x: 0, y: 0}
+  m_FocalLength: 50
+  m_NormalizedViewPortRect:
+    serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1
+    height: 1
+  near clip plane: 0.05
+  far clip plane: 1000
+  field of view: 60
+  orthographic: 0
+  orthographic size: 5
+  m_Depth: -2
+  m_CullingMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_RenderingPath: -1
+  m_TargetTexture: {fileID: 0}
+  m_TargetDisplay: 0
+  m_TargetEye: 3
+  m_HDR: 1
+  m_AllowMSAA: 1
+  m_AllowDynamicResolution: 0
+  m_ForceIntoRT: 0
+  m_OcclusionCulling: 1
+  m_StereoConvergence: 10
+  m_StereoSeparation: 0.022

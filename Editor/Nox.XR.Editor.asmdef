@@ -11,6 +11,7 @@
         "Nox.UI.Runtime",
         "Nox.CCK.UI",
         "Nox.Avatars",
+        "Nox.CCK.Assets",
         "Nox.Avatars.Rigging",
         "Nox.CCK.Avatars.Rigging",
         "Nox.Controllers",
@@ -19,8 +20,7 @@
         "Unity.XR.Management",
         "Unity.XR.Management.Editor",
         "Unity.XR.CoreUtils",
-        "Unity.InputSystem"
-    ],
+        "Unity.InputSystem"],
     "includePlatforms": [
         "Editor"
     ],

@@ -5,8 +5,7 @@
 		"Nox.CCK",
 		"Nox.CCK.Entities",
 		"Nox.XR",
-		"Unity.XR.Hands"
-	],
+		"Unity.XR.Hands"],
 	"includePlatforms": [],
 	"excludePlatforms": [],
 	"allowUnsafeCode": false,

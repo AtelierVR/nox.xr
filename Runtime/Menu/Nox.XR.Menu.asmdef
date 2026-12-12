@@ -6,8 +6,11 @@
 		"Nox.Interactions",
 		"Nox.CCK.Interactions",
 		"Nox.UI",
+		"Nox.CCK.UI",
 		"Nox.XR",
 		"Nox.XR.Runtime",
+		"Nox.Camera",
+		"Nox.CCK.Camera",
 		"UniTask"
 	],
 	"includePlatforms": [],
