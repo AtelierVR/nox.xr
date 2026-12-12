@@ -4,6 +4,7 @@ using Nox.CCK.Interactions;
 using Nox.Interactions;
 using Nox.XR.Runtime.Connectors;
 using UnityEngine;
+using UnityEngine.Events;
 using Logger = Nox.CCK.Utils.Logger;
 using GrabSource = Nox.Interactions.GrabSource;
 
@@ -166,13 +167,13 @@ namespace Nox.XR.Player {
 			=> _activeGrabType == GrabType.GrabbableToHand;
 
 		/// <summary>Raised when this hand takes an object.</summary>
-		public event Action<IGrabbable> Grabbed;
+		public readonly UnityEvent<IGrabbable> Grabbed = new();
 
 		/// <summary>Raised when this hand lets an object go.</summary>
-		public event Action<IGrabbable> Released;
+		public readonly UnityEvent<IGrabbable> Released = new();
 
 		/// <summary>Raised when the targeted object changes (with <c>null</c> when nothing is aimed at).</summary>
-		public event Action<IGrabbable> TargetChanged;
+		public readonly UnityEvent<IGrabbable> TargetChanged = new();
 
 		/// <summary>Whether the hand takes an object right now (a press would grab).</summary>
 		public bool IsHolding
@@ -261,7 +262,7 @@ namespace Nox.XR.Player {
 			_held = grabbable;
 			_grabState = GrabState.Held;
 
-			Grabbed?.Invoke(grabbable);
+			Grabbed.Invoke(grabbable);
 			return true;
 		}
 
@@ -276,7 +277,7 @@ namespace Nox.XR.Player {
 			_held = null;
 			_grabState = GrabState.Free;
 
-			Released?.Invoke(grabbable);
+			Released.Invoke(grabbable);
 			return true;
 		}
 
@@ -311,7 +312,7 @@ namespace Nox.XR.Player {
 			if (grabHighlight && grabbable is IGrabHighlight highlight)
 				highlight.SetHighlight(this, true, grabHighlightMaterial);
 
-			TargetChanged?.Invoke(_grabTarget);
+			TargetChanged.Invoke(_grabTarget);
 		}
 
 		/// <summary>Drops the target and its highlight.</summary>
@@ -325,7 +326,7 @@ namespace Nox.XR.Player {
 			_grabTarget = null;
 			_grabHit = default;
 
-			TargetChanged?.Invoke(null);
+			TargetChanged.Invoke(null);
 		}
 
 		/// <summary>

@@ -1,5 +1,6 @@
 using System;
 using Nox.Interactions;
+using UnityEngine.Events;
 
 namespace Nox.XR.Player {
 	/// <summary>
@@ -12,11 +13,11 @@ namespace Nox.XR.Player {
 		/// Raised when the grab input is pressed while this hand already holds something: a prop that drives itself from
 		/// the press of the hand carrying it subscribes here.
 		/// </summary>
-		public event Action<IGrabbable> OnGrabPressed;
+		public readonly UnityEvent<IGrabbable> OnGrabPressed = new();
 
 		private void RaiseGrabPressed() {
 			if (_held != null)
-				OnGrabPressed?.Invoke(_held);
+				OnGrabPressed.Invoke(_held);
 		}
 	}
 }
