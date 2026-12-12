@@ -71,6 +71,8 @@ namespace Nox.XR.Menu {
 
 			// The container is a plain child: it goes away with the rig, nothing to release here.
 			Container = null;
+
+			ReleaseCamera();
 		}
 
 		/// <summary>
@@ -119,6 +121,7 @@ namespace Nox.XR.Menu {
 		/// </summary>
 		private void LateUpdate() {
 			UpdateAnchor();
+			UpdateCamera();
 		}
 	}
 }

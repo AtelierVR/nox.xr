@@ -1,5 +1,6 @@
 using Cysharp.Threading.Tasks;
 using Nox.CCK.Interactions;
+using Nox.CCK.Utils;
 using Nox.Interactions;
 using Nox.UI;
 using Nox.XR.Runtime.Settings;
@@ -60,7 +61,7 @@ namespace Nox.XR.Menu {
 		private Transform _origin;
 
 		[SerializeField, Tooltip("Camera the panel is placed in front of. Defaults to the main camera.")]
-		private Camera _view;
+		private UnityEngine.Camera _view;
 
 		/// <summary>Space the panel travels with (<see cref="XRMenuAnchor.Player"/> and the recall distance).</summary>
 		public Transform Origin {
@@ -74,10 +75,10 @@ namespace Nox.XR.Menu {
 		}
 
 		/// <summary>Camera the panel is placed in front of, and measured against for the recall.</summary>
-		public Camera View {
+		public UnityEngine.Camera View {
 			get {
 				if (!_view)
-					_view = Camera.main;
+					_view = UnityEngine.Camera.main;
 
 				return _view;
 			}
@@ -408,6 +409,8 @@ namespace Nox.XR.Menu {
 
 			if (Grabbable != null)
 				Grabbable.OnReleasedEvent.AddListener(OnGrabbableReleased);
+
+			BeforeRender.Subscribe(RenderCamera);
 		}
 
 		private void OnDisable() {
@@ -415,6 +418,8 @@ namespace Nox.XR.Menu {
 
 			if (_grabbable)
 				_grabbable.OnReleasedEvent.RemoveListener(OnGrabbableReleased);
+
+			BeforeRender.Unsubscribe(RenderCamera);
 		}
 
 		/// <summary>The hand let the panel go: it stays where it was released, the anchor follows it there.</summary>
