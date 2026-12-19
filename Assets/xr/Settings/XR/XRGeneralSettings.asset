@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: Android Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: -7453719424655649568}
+  m_Manager: {fileID: -7453719424655649568}
   m_InitManagerOnStart: 1
 --- !u!114 &-7453719424655649568
 MonoBehaviour:
@@ -29,8 +29,7 @@ MonoBehaviour:
   m_RequiresSettingsUpdate: 0
   m_AutomaticLoading: 0
   m_AutomaticRunning: 0
-  m_Loaders:
-  - {fileID: 11400000, guid: 28fe04729daeb2345bebc951fad25769, type: 2}
+  m_Loaders: []
 --- !u!114 &-6546576050900071261
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -43,7 +42,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: iPhone Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: -6299096328155188010}
+  m_Manager: {fileID: -6299096328155188010}
   m_InitManagerOnStart: 0
 --- !u!114 &-6517218471499782410
 MonoBehaviour:
@@ -57,7 +56,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: Standalone Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: 3428388118024481725}
+  m_Manager: {fileID: 3428388118024481725}
   m_InitManagerOnStart: 0
 --- !u!114 &-6299096328155188010
 MonoBehaviour:
@@ -87,12 +86,17 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2dc886499c26824283350fa532d087d, type: 3}
   m_Name: XRGeneralSettings
   m_EditorClassIdentifier: 
-  Keys: 01000000070000001c00000004000000
-  Values:
-  - {fileID: -6517218471499782410}
-  - {fileID: -8196854396901781169}
-  - {fileID: 332800863423338148}
-  - {fileID: -6546576050900071261}
+  Keys: 
+  Values: []
+  m_SettingsPerBuildTarget:
+  - buildTarget: 1
+    settings: {fileID: -6517218471499782410}
+  - buildTarget: 7
+    settings: {fileID: -8196854396901781169}
+  - buildTarget: 28
+    settings: {fileID: 332800863423338148}
+  - buildTarget: 4
+    settings: {fileID: -6546576050900071261}
 --- !u!114 &332800863423338148
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -105,7 +109,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d236b7d11115f2143951f1e14045df39, type: 3}
   m_Name: Lumin Settings
   m_EditorClassIdentifier: 
-  m_LoaderManagerInstance: {fileID: 4897379186331661704}
+  m_Manager: {fileID: 4897379186331661704}
   m_InitManagerOnStart: 0
 --- !u!114 &3428388118024481725
 MonoBehaviour:
