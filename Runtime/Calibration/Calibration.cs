@@ -58,30 +58,21 @@ namespace Nox.XR.Calibration {
 			=> IsCalibratable(rig.ToEntityRig());
 
 		/// <summary>
-		/// Rotation the stored offsets of a binding are expressed in: the rotation the tracker went through since the
-		/// calibration, or its yaw only for the hips (a tracker mounted at an angle must not tip or drop the pelvis).
+		/// Rotation the stored offsets of a binding are expressed in: the full rotation the tracker went through since
+		/// the calibration, for every bone. A body that lies down turns its pelvis, and the offset captured standing (a
+		/// tracker strapped on the front of the pelvis) lands under the tracker instead of keeping the pelvis high.
 		/// <para>
-		/// The delta, not the absolute rotation: the yaw of a device mounted rolled or pitched is meaningless and does
-		/// not follow the body, which left the pelvis - and the legs hanging from it - turned away from the player.
-		/// The delta is exactly the identity at the calibration, so a confirmed calibration reproduces its pose.
+		/// The delta, not the absolute rotation: the attitude a device is mounted at is meaningless and does not follow
+		/// the body. The delta is exactly the identity at the calibration, so a confirmed calibration reproduces its
+		/// pose.
 		/// </para>
 		/// <para>
 		/// The same rotation is used to capture and to apply an offset, for the position <b>and</b> the rotation.
 		/// </para>
 		/// </summary>
-		public static Quaternion Frame(TrackerBinding binding, Quaternion trackerRotation) {
-			// Calibration stored before the capture pose was recorded: keep its own frame.
-			if (!binding.HasCapture)
-				return YawOf(trackerRotation) is { } legacyYaw && binding.Rig == EntityRig.Hips.ToIndex()
-					? legacyYaw
-					: trackerRotation;
-
-			var delta = trackerRotation * Quaternion.Inverse(binding.CaptureRotation);
-
-			return binding.Rig == EntityRig.Hips.ToIndex() && YawOf(delta) is { } yaw
-				? yaw
-				: delta;
-		}
+		public static Quaternion Frame(TrackerBinding binding, Quaternion trackerRotation)
+			=> trackerRotation
+				* Quaternion.Inverse(binding.CaptureRotation);
 
 		/// <summary>Offset (world space) that turns the pose of a tracker into the pose of the bone it drives.</summary>
 		public static Vector3 GetOffset(TrackerBinding binding, Quaternion trackerRotation, float currentScale) {
@@ -114,20 +105,6 @@ namespace Nox.XR.Calibration {
 
 			position = trackerPosition + GetOffset(binding, trackerRotation, CurrentScale);
 			rotation = frame * binding.OffsetRotation;
-		}
-
-		/// <summary>Yaw of a rotation (around the vertical axis), <c>null</c> when it cannot be defined.</summary>
-		private static Quaternion? YawOf(Quaternion rotation) {
-			var forward = rotation * Vector3.forward;
-			forward.y = 0f;
-			if (forward.sqrMagnitude < 0.0001f) {
-				forward = rotation * Vector3.up;
-				forward.y = 0f;
-				if (forward.sqrMagnitude < 0.0001f)
-					return null;
-			}
-
-			return Quaternion.LookRotation(forward.normalized, Vector3.up);
 		}
 	}
 }
