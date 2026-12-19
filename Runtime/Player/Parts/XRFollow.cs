@@ -584,14 +584,25 @@ namespace Nox.XR.Player {
 		/// </summary>
 		private void SubscribeRender(bool subscribe) {
 			if (subscribe) {
-				if (applyBeforeRender && part is Head)
+				if (applyBeforeRender && part is Head) {
 					RenderOrder.Subscribe(OnBeginCameraRendering, RenderPhase.Input);
+					BeforeRender.Subscribe(ApplyAtBeforeRender, BeforeRenderPhase.Pose);
+				}
 
 				return;
 			}
 
 			RenderOrder.Unsubscribe(OnBeginCameraRendering);
+			BeforeRender.Unsubscribe(ApplyAtBeforeRender);
 		}
+
+		/// <summary>
+		/// Writes the tracked pose once the transforms of the frame are final: the XR runtime only refreshes the
+		/// device pose after <c>LateUpdate</c>, so this is the first moment the view can be placed with the pose
+		/// the frame is drawn with - and the one the reflections rendered from here read back.
+		/// </summary>
+		private void ApplyAtBeforeRender()
+			=> ApplyNow();
 
 		private void OnBeginCameraRendering(Camera camera) {
 			if (!applyBeforeRender || !follow || !part || !part.PartEnabled)
@@ -604,8 +615,9 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Resolves the tracked pose and writes it now. Used by the late passes (end of <c>LateUpdate</c> and
-		/// before the camera renders) so the view is written after everything else in the frame.
+		/// Resolves the tracked pose and writes it now. Used by the late passes (end of <c>LateUpdate</c>,
+		/// <see cref="BeforeRender"/> and before the camera renders) so the view is written after everything else
+		/// in the frame.
 		/// </summary>
 		/// <returns><c>false</c> when the part is frozen or the tracked source has no pose.</returns>
 		public bool ApplyNow() {
