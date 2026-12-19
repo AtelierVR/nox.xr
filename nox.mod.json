@@ -114,11 +114,6 @@
       "register": "upm+com.unity.inputsystem@1.19.0"
     },
     {
-      "id": "nox.avatars.autohand",
-      "type": "depends",
-      "register": "git+https://github.com/AtelierVR/nox.avatars.autohand.git"
-    },
-    {
       "id": "nox.avatars.finalik",
       "type": "depends",
       "register": "git+https://github.com/AtelierVR/nox.avatars.finalik.git"
