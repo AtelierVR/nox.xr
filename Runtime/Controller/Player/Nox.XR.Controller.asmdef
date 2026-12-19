@@ -1,6 +1,6 @@
 {
-    "name": "Nox.XR.Controller.V2",
-    "rootNamespace": "Nox.XR.Controller.V2",
+    "name": "Nox.XR.Controller",
+    "rootNamespace": "Nox.XR.Controller",
     "references": [
         "Nox.CCK",
         "Nox.CCK.Entities",

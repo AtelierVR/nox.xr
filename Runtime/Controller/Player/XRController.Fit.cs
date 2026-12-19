@@ -6,7 +6,7 @@ using Nox.XR.Runtime.Tracking;
 using UnityEngine;
 using Logger = Nox.CCK.Utils.Logger;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
 	/// Fits the real body of the player to the avatar's proportions.
 	/// <para>
@@ -21,7 +21,7 @@ namespace Nox.XR.Controller.V2 {
 	/// the pose pipeline reads.
 	/// </para>
 	/// </summary>
-	public partial class XRControllerV2 {
+	public partial class XRController {
 		private IAvatarDescriptor   _fitDescriptor;
 		private IScaleAvatarModule  _fitModule;
 
@@ -107,7 +107,7 @@ namespace Nox.XR.Controller.V2 {
 
 			TrackerResolver.PoseScale = factor;
 
-			Logger.LogDebug($"Player pose x{factor:F3} (avatar {avatarHeight:F2} m / player {playerHeight:F2} m).", this, tag: nameof(XRControllerV2));
+			Logger.LogDebug($"Player pose x{factor:F3} (avatar {avatarHeight:F2} m / player {playerHeight:F2} m).", this, tag: nameof(XRController));
 		}
 	}
 }

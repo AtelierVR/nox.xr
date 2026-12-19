@@ -11,20 +11,20 @@ using UnityEngine;
 using Logger = Nox.CCK.Utils.Logger;
 using NoxPlayer = Nox.XR.Player.Player;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
-	/// XR proxy controller driving a <see cref="NoxPlayer"/> instead of AutoHand's <c>AutoHandPlayer</c>.
+	/// XR proxy controller driving a <see cref="NoxPlayer"/>.
 	/// <para>
-	/// It implements <see cref="IController"/> and <see cref="IXRController"/> so it can replace the
-	/// AutoHand proxy as the current controller: the controller layer, the widgets and the other mods only
-	/// see these contracts, never the concrete type - which is also why <c>Nox.XR.Runtime</c> can create
-	/// this rig from its prefab without referencing this assembly.
+	/// It implements <see cref="IController"/> and <see cref="IXRController"/> so it can act as the current
+	/// controller: the controller layer, the widgets and the other mods only see these contracts, never the
+	/// concrete type - which is also why <c>Nox.XR.Runtime</c> can create this rig from its prefab without
+	/// referencing this assembly.
 	/// </para>
 	/// </summary>
-	[AddComponentMenu("Nox/XR/Player/XR Controller V2")]
+	[AddComponentMenu("Nox/XR/Player/XR Controller")]
 	[DefaultExecutionOrder(15)]
-	public partial class XRControllerV2 : MonoBehaviour, IController, IXRController, IControllerMenu {
-		/// <summary>Id of the v2 proxy in the controller layer (v1 is <c>"xr"</c>).</summary>
+	public partial class XRController : MonoBehaviour, IController, IXRController, IControllerMenu {
+		/// <summary>Id of the proxy in the controller layer.</summary>
 		public const string Id = "xr2";
 
 		private const float DefaultViewHeight = 1.7f;
@@ -85,34 +85,34 @@ namespace Nox.XR.Controller.V2 {
 			=> player ? player.TrackingContainer : null;
 
 		/// <summary>
-		/// Instantiates the v2 proxy prefab (<c>controller.prefab</c>) and returns its controller.
+		/// Instantiates the proxy prefab (<c>controller.prefab</c>) and returns its controller.
 		/// <para>
 		/// The prefab only contains this component and a <c>Player</c> prefab instance: every reference
 		/// (driver, binder, trackers) is resolved at <c>Awake</c>.
 		/// </para>
 		/// </summary>
 		/// <param name="parent">Optional parent of the instance.</param>
-		public static XRControllerV2 Make(Transform parent = null) {
-			var instance = XRProxySpawner.InstantiateV2(parent);
+		public static XRController Make(Transform parent = null) {
+			var instance = XRProxySpawner.InstantiateProxy(parent);
 			if (!instance)
 				return null;
 
-			var controller = instance.GetComponent<XRControllerV2>();
+			var controller = instance.GetComponent<XRController>();
 			if (!controller) {
 				Logger.LogError(
-					$"The '{XRProxySpawner.V2Prefab}' prefab has no {nameof(XRControllerV2)} component.",
-					instance, tag: nameof(XRControllerV2));
+					$"The '{XRProxySpawner.Prefab}' prefab has no {nameof(XRController)} component.",
+					instance, tag: nameof(XRController));
 				instance.Destroy();
 				return null;
 			}
 
-			instance.name = $"[{nameof(XRControllerV2)}] {ComponentExtension.GetId(controller)}";
+			instance.name = $"[{nameof(XRController)}] {ComponentExtension.GetId(controller)}";
 			return controller;
 		}
 
 		private void Awake() {
 			if (!player) {
-				Logger.LogError($"No {nameof(NoxPlayer)} assigned: the XR controller cannot drive anything.", this, tag: nameof(XRControllerV2));
+				Logger.LogError($"No {nameof(NoxPlayer)} assigned: the XR controller cannot drive anything.", this, tag: nameof(XRController));
 				return;
 			}
 
@@ -223,7 +223,7 @@ namespace Nox.XR.Controller.V2 {
 				: Array.Empty<Collider>();
 
 		public UniTask Dispose() {
-			Logger.LogDebug("Disposing the v2 XR proxy.", this, tag: nameof(XRControllerV2));
+			Logger.LogDebug("Disposing the XR proxy.", this, tag: nameof(XRController));
 			UnbindRigProvider();
 			gameObject.Destroy();
 

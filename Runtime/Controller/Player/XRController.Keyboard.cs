@@ -1,13 +1,13 @@
 using Nox.XR.Runtime;
 using UnityEngine;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
 	/// Keyboard of the rig: the panel a text field raises to be typed into, and the controller it is placed
-	/// from. Same shape as <c>XRControllerV2.Menu</c>: the component lives on the rig prefab and only receives
+	/// from. Same shape as <c>XRController.Menu</c>: the component lives on the rig prefab and only receives
 	/// the space it travels with and the view it opens in front of.
 	/// </summary>
-	public partial class XRControllerV2 {
+	public partial class XRController {
 		[Header("Keyboard")]
 		[SerializeField, Tooltip("Component showing and placing the on-screen keyboard. Found on the rig when empty.")]
 		private PersonalKeyboard keyboard;

@@ -6,7 +6,7 @@ using Nox.CCK.Entities;
 using UnityEngine;
 using Logger = Nox.CCK.Utils.Logger;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
 	/// Takes the tracked limbs out of the locomotion animation: the <c>Locomotion</c> layer
 	/// keeps running and posing the body, but the parts a tracker drives are masked out of it, so nothing animates
@@ -21,7 +21,7 @@ namespace Nox.XR.Controller.V2 {
 	/// Driven by the part and module lifecycles, never by a per-frame check.
 	/// </para>
 	/// </summary>
-	public partial class XRControllerV2 {
+	public partial class XRController {
 		/// <summary>
 		/// Rig slot → humanoid body parts masked out of the locomotion animation when that slot is tracked.
 		/// <para>
@@ -57,7 +57,7 @@ namespace Nox.XR.Controller.V2 {
 
 			layers.SetLayerMask(layer, mask);
 
-			Logger.LogDebug($"Locomotion masked out: {TrackedSlotsLabel()}.", this, tag: nameof(XRControllerV2));
+			Logger.LogDebug($"Locomotion masked out: {TrackedSlotsLabel()}.", this, tag: nameof(XRController));
 		}
 
 		/// <summary>

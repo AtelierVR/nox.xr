@@ -4,16 +4,16 @@ using Nox.CCK.Utils;
 using Nox.XR.Runtime.Tracking;
 using UnityEngine;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
-	/// Calibration side of the v2 XR controller: the rig does not use the AutoHand proxy, so it hosts its own
-	/// <see cref="CalibrationManager"/> and feeds it the loaded avatar and the player root.
+	/// Calibration side of the XR controller: the rig hosts its own <see cref="CalibrationManager"/> and
+	/// feeds it the loaded avatar and the player root.
 	/// <para>
 	/// A calibration suspends the part binding (the rig goes back to its animation for the calibration pose);
 	/// when it ends, the parts are rebuilt from the new tracker → rig bindings and bound again.
 	/// </para>
 	/// </summary>
-	public partial class XRControllerV2 {
+	public partial class XRController {
 		private CalibrationManager _calibration;
 
 		/// <summary>Calibration manager of this rig, or <c>null</c> when it could not be created.</summary>
@@ -26,7 +26,7 @@ namespace Nox.XR.Controller.V2 {
 
 			_calibration = gameObject.GetOrAddComponent<CalibrationManager>();
 
-			// The v2 parts follow the calibrated poses themselves: the manager must not write the bones.
+			// The parts follow the calibrated poses themselves: the manager must not write the bones.
 			_calibration.driveRigParts = false;
 			_calibration.root         = player.transform;
 

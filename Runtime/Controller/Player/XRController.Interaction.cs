@@ -9,7 +9,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 using Logger = Nox.CCK.Utils.Logger;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
 	/// Interaction side of the rig: the systems XRI interactors (pokes, rays, hands) need to reach the UI and to
 	/// know each other.
@@ -20,7 +20,7 @@ namespace Nox.XR.Controller.V2 {
 	/// (desktop) module and no poke ever reaches a menu.
 	/// </para>
 	/// </summary>
-	public partial class XRControllerV2 {
+	public partial class XRController {
 		[Header("UI")]
 		[SerializeField, Tooltip("EventSystem driving the XR UI. Found in the children when empty, created when missing.")]
 		private EventSystem eventSystem;
@@ -84,7 +84,7 @@ namespace Nox.XR.Controller.V2 {
 		private void SetupUi() {
 			var current = EventSystem.current;
 			if (current && !current.transform.IsChildOf(transform)) {
-				Logger.LogDebug($"Switching off '{current.name}': the rig carries the active EventSystem.", this, tag: nameof(XRControllerV2));
+				Logger.LogDebug($"Switching off '{current.name}': the rig carries the active EventSystem.", this, tag: nameof(XRController));
 				current.gameObject.SetActive(false);
 			}
 

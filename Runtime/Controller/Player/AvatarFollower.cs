@@ -1,6 +1,6 @@
 using UnityEngine;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
 	/// Keeps the avatar container under the head of the player, in the frame of the tracking space, <b>before</b> the
 	/// IK solves.

@@ -17,9 +17,9 @@ using Nox.XR.Runtime;
 using UnityEngine;
 using Logger = Nox.CCK.Utils.Logger;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
-	/// Avatar side of the v2 XR controller: the node the loaded avatar is parented to, and its loader.
+	/// Avatar side of the XR controller: the node the loaded avatar is parented to, and its loader.
 	/// <para>
 	/// The container is a child of the controller root and follows the player rig: it is never scaled
 	/// (the avatar carries its own scale) and never carries the view height, so moving the view cannot
@@ -27,12 +27,10 @@ namespace Nox.XR.Controller.V2 {
 	/// </para>
 	/// <para>
 	/// The loader parents the avatar to that container and configures it through its own modules (tracking
-	/// parameters, size). The v1 loader (<c>AvatarLoaderConnector</c>) also drives the AutoHand hand rig and
-	/// the FinalIK bridge: those parts do not exist yet in the v2 rig, so this loader only handles the
-	/// avatar itself.
+	/// parameters, size).
 	/// </para>
 	/// </summary>
-	public partial class XRControllerV2 {
+	public partial class XRController {
 		[Header("Avatar")]
 		[Tooltip("Root node the loaded avatar is parented to, a child of this controller. It follows the "
 				 + "player rig and is never scaled: the avatar carries its own scale.")]
@@ -78,7 +76,7 @@ namespace Nox.XR.Controller.V2 {
 		/// <param name="keepWorldPose">Keep the world pose instead of placing the avatar on the container.</param>
 		public void AttachAvatar(Transform avatar, bool keepWorldPose = false) {
 			if (!avatar) {
-				Logger.LogError($"{nameof(AttachAvatar)}: no avatar to attach.", this, tag: nameof(XRControllerV2));
+				Logger.LogError($"{nameof(AttachAvatar)}: no avatar to attach.", this, tag: nameof(XRController));
 				return;
 			}
 
@@ -168,7 +166,7 @@ namespace Nox.XR.Controller.V2 {
 		public async UniTask<IRuntimeAvatar> LoadLocalAvatar() {
 			var avatarAPI = Client.AvatarAPI;
 			if (avatarAPI == null) {
-				Logger.LogError("No avatar API: cannot load the avatar.", this, tag: nameof(XRControllerV2));
+				Logger.LogError("No avatar API: cannot load the avatar.", this, tag: nameof(XRController));
 				return null;
 			}
 
@@ -186,7 +184,7 @@ namespace Nox.XR.Controller.V2 {
 			try {
 				var loading = await avatarAPI.LoadLoading(arguments, null, token);
 				if (loading == null) {
-					Logger.LogError("Failed to create the loading avatar.", this, tag: nameof(XRControllerV2));
+					Logger.LogError("Failed to create the loading avatar.", this, tag: nameof(XRController));
 					return null;
 				}
 
@@ -201,7 +199,7 @@ namespace Nox.XR.Controller.V2 {
 				}
 
 				if (identifier == null || !identifier.Value.IsValid()) {
-					Logger.LogWarning("The current user has no avatar: keeping the loading avatar.", this, tag: nameof(XRControllerV2));
+					Logger.LogWarning("The current user has no avatar: keeping the loading avatar.", this, tag: nameof(XRController));
 					return loading;
 				}
 
@@ -220,10 +218,10 @@ namespace Nox.XR.Controller.V2 {
 				await SetAvatar(avatar);
 				return avatar;
 			} catch (OperationCanceledException) {
-				Logger.LogDebug("Avatar loading cancelled.", this, tag: nameof(XRControllerV2));
+				Logger.LogDebug("Avatar loading cancelled.", this, tag: nameof(XRController));
 				return null;
 			} catch (Exception e) {
-				Logger.LogException(e, tag: nameof(XRControllerV2));
+				Logger.LogException(e, tag: nameof(XRController));
 				return null;
 			}
 		}
@@ -258,7 +256,7 @@ namespace Nox.XR.Controller.V2 {
 				return null;
 
 			if (asset == null) {
-				Logger.LogWarning($"Avatar asset not found for identifier {identifier}.", this, tag: nameof(XRControllerV2));
+				Logger.LogWarning($"Avatar asset not found for identifier {identifier}.", this, tag: nameof(XRController));
 				return null;
 			}
 
@@ -280,7 +278,7 @@ namespace Nox.XR.Controller.V2 {
 			}
 
 			if (avatar == null) {
-				Logger.LogError($"Failed to load the avatar of {identifier} from the cache.", this, tag: nameof(XRControllerV2));
+				Logger.LogError($"Failed to load the avatar of {identifier} from the cache.", this, tag: nameof(XRController));
 				return null;
 			}
 
@@ -318,13 +316,13 @@ namespace Nox.XR.Controller.V2 {
 		/// <param name="avatar">Avatar to attach.</param>
 		public async UniTask<IRuntimeAvatar> SetAvatar(IRuntimeAvatar avatar) {
 			if (avatar == null) {
-				Logger.LogWarning("Setting a null avatar on the v2 controller.", this, tag: nameof(XRControllerV2));
+				Logger.LogWarning("Setting a null avatar on the XR controller.", this, tag: nameof(XRController));
 				return null;
 			}
 
 			var descriptor = avatar.Descriptor;
 			if (descriptor == null || !descriptor.Anchor) {
-				Logger.LogError("The avatar has no descriptor or anchor: cannot attach it.", this, tag: nameof(XRControllerV2));
+				Logger.LogError("The avatar has no descriptor or anchor: cannot attach it.", this, tag: nameof(XRController));
 				return null;
 			}
 
@@ -375,7 +373,7 @@ namespace Nox.XR.Controller.V2 {
 
 			var cameraModule = descriptor.GetModules<ICameraModule>().FirstOrDefault();
 			if (cameraModule == null) {
-				Logger.LogWarning("The avatar has no camera module: the head keeps the eye pose.", this, tag: nameof(XRControllerV2));
+				Logger.LogWarning("The avatar has no camera module: the head keeps the eye pose.", this, tag: nameof(XRController));
 				return;
 			}
 
@@ -386,7 +384,7 @@ namespace Nox.XR.Controller.V2 {
 			if (anchor.lossyScale.y <= 0.0001f) {
 				Logger.LogWarning(
 					"The head bone of the avatar has a zero scale: the eye → head offset cannot be read, the view keeps the eye pose.",
-					this, tag: nameof(XRControllerV2));
+					this, tag: nameof(XRController));
 				return;
 			}
 
@@ -397,11 +395,11 @@ namespace Nox.XR.Controller.V2 {
 			if (offset.sqrMagnitude < 0.000001f)
 				Logger.LogWarning(
 					$"The camera module of the avatar has no offset: the head bone is driven onto the eyes (about {anchor.name} → camera). Use the scale module gizmo to place it.",
-					this, tag: nameof(XRControllerV2));
+					this, tag: nameof(XRController));
 
 			Logger.LogDebug(
 				$"Eye offset of the avatar: {offset} ({offset.magnitude:0.000} m, head bone scale {anchor.lossyScale.y:0.###}).",
-				this, tag: nameof(XRControllerV2));
+				this, tag: nameof(XRController));
 		}
 
 		/// <summary>
@@ -418,7 +416,7 @@ namespace Nox.XR.Controller.V2 {
 		private void ApplyHandOffsets(IAvatarDescriptor descriptor) {
 			var handModule = descriptor?.GetModules<IHandModule>().FirstOrDefault();
 			if (handModule == null) {
-				Logger.LogWarning("The avatar has no hand module: the rig keeps the raw controller pose for the hands.", this, tag: nameof(XRControllerV2));
+				Logger.LogWarning("The avatar has no hand module: the rig keeps the raw controller pose for the hands.", this, tag: nameof(XRController));
 				return;
 			}
 
@@ -433,7 +431,7 @@ namespace Nox.XR.Controller.V2 {
 				if (!hand) {
 					// The controllers can be registered after the avatar: the pivot is applied again from
 					// OnPartRegistered when the hand part appears.
-					Logger.LogDebug($"No {side} hand part yet: its pivot offset waits for the part.", this, tag: nameof(XRControllerV2));
+					Logger.LogDebug($"No {side} hand part yet: its pivot offset waits for the part.", this, tag: nameof(XRController));
 					continue;
 				}
 
@@ -460,7 +458,7 @@ namespace Nox.XR.Controller.V2 {
 			Logger.LogDebug(
 				$"{hand.Side} hand pivot: {Vector3.Scale(source.PositionOffset, scale)} ({source.PositionOffset.magnitude * scale.y:0.000} m), "
 				+ $"rotation {source.RotationOffset.eulerAngles}.",
-				this, tag: nameof(XRControllerV2));
+				this, tag: nameof(XRController));
 		}
 
 		/// <summary>
@@ -540,7 +538,7 @@ namespace Nox.XR.Controller.V2 {
 		private void ApplyScale(IAvatarDescriptor descriptor) {
 			var scaleModule = descriptor.GetModules<IScaleAvatarModule>().FirstOrDefault();
 			if (scaleModule == null) {
-				Logger.LogWarning("The avatar has no scale module: the view height keeps its default.", this, tag: nameof(XRControllerV2));
+				Logger.LogWarning("The avatar has no scale module: the view height keeps its default.", this, tag: nameof(XRController));
 				return;
 			}
 
@@ -557,7 +555,7 @@ namespace Nox.XR.Controller.V2 {
 		private void ApplyTrackingParameters(IAvatarDescriptor descriptor) {
 			var parameterModule = descriptor.GetModules<IParameterModule>().FirstOrDefault();
 			if (parameterModule == null) {
-				Logger.LogWarning("The avatar has no parameter module: the tracking parameters are not set.", this, tag: nameof(XRControllerV2));
+				Logger.LogWarning("The avatar has no parameter module: the tracking parameters are not set.", this, tag: nameof(XRController));
 				return;
 			}
 

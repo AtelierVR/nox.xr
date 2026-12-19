@@ -3,12 +3,12 @@ using Nox.UI;
 using Nox.XR.Menu;
 using UnityEngine;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
 	/// Menu of the rig: the panel the player opens to reach the widgets, and the controller contract that lets
 	/// a caller holding only an <see cref="IController"/> toggle it.
 	/// </summary>
-	public partial class XRControllerV2 : IControllerMenu {
+	public partial class XRController : IControllerMenu {
 		[Header("Menu")]
 		[SerializeField, Tooltip("Component building and showing the main menu. Found on the player when empty.")]
 		private PersonalMenu menu;

@@ -6,9 +6,9 @@ using Nox.CCK.Entities;
 using Nox.XR.Player;
 using Logger = Nox.CCK.Utils.Logger;
 
-namespace Nox.XR.Controller.V2 {
+namespace Nox.XR.Controller {
 	/// <summary>
-	/// Rig side of the v2 XR controller: it binds the tracked parts of the player onto the rig of
+	/// Rig side of the XR controller: it binds the tracked parts of the player onto the rig of
 	/// the loaded avatar.
 	/// <para>
 	/// The rig lives in a module of the avatar (<see cref="IRigProvider"/>), which the avatar announces
@@ -21,7 +21,7 @@ namespace Nox.XR.Controller.V2 {
 	/// no <c>LateUpdate</c> to schedule.
 	/// </para>
 	/// </summary>
-	public partial class XRControllerV2 {
+	public partial class XRController {
 		/// <summary>Rig provider of the loaded avatar (the module owning the live rig).</summary>
 		private IRigProvider _rig;
 
@@ -172,7 +172,7 @@ namespace Nox.XR.Controller.V2 {
 				if (_missingParts.Add(id))
 					Logger.LogWarning(
 						$"No IK target for {rigSlot} on the rig: this part will not drive the avatar.",
-						this, tag: nameof(XRControllerV2));
+						this, tag: nameof(XRController));
 
 				return;
 			}
@@ -181,7 +181,7 @@ namespace Nox.XR.Controller.V2 {
 			_boundParts[part] = id;
 			_boundRig = rig;
 
-			Logger.LogDebug($"[XR] bound {rigSlot} → {part.name} (enabled: {part.PartEnabled})", this, tag: nameof(XRControllerV2));
+			Logger.LogDebug($"[XR] bound {rigSlot} → {part.name} (enabled: {part.PartEnabled})", this, tag: nameof(XRController));
 
 			part.EnabledChanged.RemoveListener(OnBoundPartEnabledChanged);
 			part.EnabledChanged.AddListener(OnBoundPartEnabledChanged);
@@ -193,7 +193,7 @@ namespace Nox.XR.Controller.V2 {
 		/// <c>TrackingControl</c> overrides when it has an opinion on the bone.
 		/// </summary>
 		private void SetActive(IRigging rig, EntityRig slotRig, bool enabled) {
-			Logger.LogDebug($"[XR] SetActive {slotRig} = {enabled} on rig '{rig?.Id ?? "none"}'", this, tag: nameof(XRControllerV2));
+			Logger.LogDebug($"[XR] SetActive {slotRig} = {enabled} on rig '{rig?.Id ?? "none"}'", this, tag: nameof(XRController));
 
 			rig?.SetActive(slotRig.ToHumanBodyBones(), enabled);
 		}
