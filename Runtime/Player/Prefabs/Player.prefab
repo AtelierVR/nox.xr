@@ -74,8 +74,8 @@ MonoBehaviour:
   useSmoothStep: 0
   stepSmoothSpeed: 6
   movementDeadzone: 0.2
-  turnDeadzone: 0.4
-  turnResetzone: 0.3
+  turnDeadzone: 0.15
+  turnResetzone: 0.1
   heightSmoothSpeed: 10
   crouching: 0
   crouchHeight: 0.6

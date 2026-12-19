@@ -19,7 +19,11 @@ namespace Nox.XR.Player {
 		}
 
 		public virtual void Turn(float turnAxis) {
-			_turningAxis = Mathf.Abs(turnAxis) > turnDeadzone ? turnAxis : 0f;
+			var magnitude = Mathf.Abs(turnAxis);
+			if (magnitude <= turnResetzone)
+				_axisReset = true;
+
+			_turningAxis = magnitude > turnDeadzone ? turnAxis : 0f;
 		}
 
 		/* ------------------------------------------------------------------ */

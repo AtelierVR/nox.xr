@@ -69,8 +69,8 @@ namespace Nox.XR.Player {
 		public bool useSmoothStep;
 		public float stepSmoothSpeed = 6f;
 		public float movementDeadzone = 0.2f;
-		public float turnDeadzone = 0.4f;
-		public float turnResetzone = 0.3f;
+		public float turnDeadzone = 0.15f;
+		public float turnResetzone = 0.1f;
 
 		[Header("Height")]
 		public float heightSmoothSpeed = 10f;
