@@ -43,6 +43,7 @@
     "Unity.XR.Hands",
     "Unity.InputSystem",
     "Nox.KeyBinding",
+    "Nox.CCK.KeyBinding",
     "Nox.Settings",
     "Nox.CCK.Settings",
     "Nox.Notifications",

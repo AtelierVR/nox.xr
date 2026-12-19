@@ -3,6 +3,7 @@ using Cysharp.Threading.Tasks;
 using Nox.CCK.Utils;
 using Nox.Controllers;
 using UnityEngine;
+using Cursor = Nox.KeyBindings.Cursor;
 using Logger = Nox.CCK.Utils.Logger;
 
 namespace Nox.XR.Runtime {
@@ -43,10 +44,8 @@ namespace Nox.XR.Runtime {
 		/// Game view regains focus, which leaves no pointer at all while the headset drives the view. XR never
 		/// locks the cursor, it only releases what the desktop left behind.
 		/// </summary>
-		internal static void ReleaseCursor() {
-			Cursor.lockState = CursorLockMode.None;
-			Cursor.visible = true;
-		}
+		internal static void ReleaseCursor()
+			=> Cursor.Unlock();
 
 		/// <summary>
 		/// Creates the proxy matching the headset presence: the v2 rig when its prefab carries an
@@ -63,12 +62,18 @@ namespace Nox.XR.Runtime {
 			if (instance) {
 				var proxy = instance.GetComponent<IController>();
 				if (proxy == null) {
-					Logger.LogWarning($"'{V2Prefab}' has no {nameof(IController)}: falling back to the v1 proxy.", tag: nameof(XRProxySpawner));
+					Logger.LogWarning(
+						$"'{V2Prefab}' has no {nameof(IController)}: falling back to the v1 proxy.",
+						tag: nameof(XRProxySpawner)
+					);
 					instance.Destroy();
 				} else if (await Client.ControllerAPI.SetCurrent(proxy)) {
 					return true;
 				} else {
-					Logger.LogWarning($"Failed to set the v2 proxy ({proxy.GetId()}) as current.", tag: nameof(XRProxySpawner));
+					Logger.LogWarning(
+						$"Failed to set the v2 proxy ({proxy.GetId()}) as current.",
+						tag: nameof(XRProxySpawner)
+					);
 					instance.Destroy();
 					return false;
 				}
