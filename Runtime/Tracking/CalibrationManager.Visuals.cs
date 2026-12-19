@@ -57,28 +57,30 @@ namespace Nox.XR.Runtime.Tracking {
 				if (!boneTransform)
 					continue;
 
+				var point = CalibrationPoint(rig, bone);
+
 				if (!_boneVisuals.TryGetValue(bone, out var marker) || !marker) {
 					marker = CreateVisual(BoneVisualAddress);
 					_boneVisuals[bone] = marker;
 				}
 				if (marker)
-					marker.transform.SetPositionAndRotation(boneTransform.position, boneTransform.rotation);
+					marker.transform.SetPositionAndRotation(point, boneTransform.rotation);
 
 				if (!_rangeVisuals.TryGetValue(bone, out var rangeVisual) || !rangeVisual) {
 					rangeVisual = CreateVisual(RangeVisualAddress);
 					_rangeVisuals[bone] = rangeVisual;
 				}
 				if (rangeVisual) {
-					rangeVisual.transform.SetPositionAndRotation(boneTransform.position, boneTransform.rotation);
-					SetWorldRadius(rangeVisual.transform, LinkedDistance(bone, boneTransform.position));
+					rangeVisual.transform.SetPositionAndRotation(point, boneTransform.rotation);
+					SetWorldRadius(rangeVisual.transform, LinkedDistance(bone, point));
 				}
 			}
 		}
 
-		/// <summary>Distance between <paramref name="bone"/> and its tracker, 0 when there is none.</summary>
-		private float LinkedDistance(HumanBodyBones bone, Vector3 bonePosition)
+		/// <summary>Distance between the calibration point of a bone and its tracker, 0 when there is none.</summary>
+		private float LinkedDistance(HumanBodyBones bone, Vector3 point)
 			=> _matches.TryGetValue(bone, out var tracker)
-				? Vector3.Distance(bonePosition, tracker.Position)
+				? Vector3.Distance(point, tracker.Position)
 				: 0f;
 
 		/// <summary>

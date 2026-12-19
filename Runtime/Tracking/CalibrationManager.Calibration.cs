@@ -107,17 +107,18 @@ namespace Nox.XR.Runtime.Tracking {
 			var candidates = new List<(float score, float distance, int bone, int tracker)>();
 
 			for (var b = 0; b < bones.Count; b++) {
-				var boneTransform = ReferenceBone(rig, bones[b]);
-				if (!boneTransform)
+				if (!rig.GetBone(bones[b]))
 					continue;
 
+				var point = CalibrationPoint(rig, bones[b]);
+
 				for (var t = 0; t < _trackers.Count; t++) {
-					var distance = Vector3.Distance(boneTransform.position, _trackers[t].Position);
+					var distance = Vector3.Distance(point, _trackers[t].Position);
 					if (distance > range)
 						continue;
 
 					// The height gap breaks ties between bones at a comparable distance.
-					var heightGap = Mathf.Abs(boneTransform.position.y - _trackers[t].Position.y);
+					var heightGap = Mathf.Abs(point.y - _trackers[t].Position.y);
 					candidates.Add((distance + heightGap, distance, b, t));
 				}
 			}
