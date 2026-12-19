@@ -16,6 +16,7 @@ using Nox.CCK.Mods.Events;
 using Nox.CCK.Network.Assets;
 using Nox.CCK.Utils;
 using Nox.Users;
+using Nox.XR.Runtime.Tracking;
 using UnityEngine;
 using UnityEngine.Serialization;
 using Logger = Nox.CCK.Utils.Logger;
@@ -254,6 +255,9 @@ namespace Nox.XR.Runtime.Connectors {
 
 			ApplyRig(_runtime).Forget();
 			root.SetActive(true);
+#if HAS_FINALIK
+			FinalIKTweak.Attach(_runtime);
+#endif
 
 			Client.CoreAPI.EventAPI.Emit("controller_avatar_changed", this, _runtime);
 			return true;

@@ -57,6 +57,9 @@ namespace Nox.XR.Runtime.Tracking {
 			root          = visualsRoot;
 			driveRigParts = driveParts;
 			alignAvatarRoot = alignRoot;
+#if HAS_FINALIK
+			FinalIKTweak.Attach(target);
+#endif
 		}
 
 		/// <summary>Forgets the avatar bound to this manager.</summary>
