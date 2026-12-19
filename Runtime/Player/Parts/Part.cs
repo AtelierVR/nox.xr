@@ -10,7 +10,7 @@ namespace Nox.XR.Player {
 	/// <summary>
 	/// Base class of every tracked part of a <see cref="Player"/> (head, hands, feet...).
 	/// <para>
-	/// Parts replace the hardcoded AutoHand references: the player never depends on a concrete
+	/// Parts replace the hardcoded references: the player never depends on a concrete
 	/// interaction implementation, it only resolves parts by <see cref="EntityRig"/>.
 	/// </para>
 	/// </summary>

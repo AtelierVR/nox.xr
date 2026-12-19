@@ -278,7 +278,7 @@ namespace Nox.XR.Player {
 		/// Whether the object is in its final position relative to the hand. The hold blends the object onto the grab point
 		/// (see <c>GrabbableBase</c>) and <c>HoldFollower</c> writes that position after this component would run at an
 		/// early order, so shaping the fingers before the object has settled sweeps them against a pose it does not have
-		/// yet. AutoHand never poses a hand before the object is caught; this is the equivalent gate.
+		/// yet. The hand is never posed before the object is caught; this is the equivalent gate.
 		/// </summary>
 		private static bool HasArrived(IGrabbable grabbable)
 			=> !(grabbable is GrabbableBase held) || held.PhysicsHeld || held.IsHoldSettled;

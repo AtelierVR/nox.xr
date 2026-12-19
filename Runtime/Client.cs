@@ -28,7 +28,7 @@ namespace Nox.XR.Runtime {
 		/// <summary>
 		/// API of the UI mod: null when the mod is not loaded.
 		/// <para>
-		/// Public because the v2 XR player (in its own assembly) builds its menu through it
+		/// Public because the XR player (in its own assembly) builds its menu through it
 		/// (see <c>PersonalMenu</c>).
 		/// </para>
 		/// </summary>
@@ -39,7 +39,7 @@ namespace Nox.XR.Runtime {
 		/// <summary>
 		/// API of the avatar mod: null when the mod is not loaded.
 		/// <para>
-		/// Public because the v2 XR rig (in its own assembly) loads the avatar of the local user through it.
+		/// Public because the XR rig (in its own assembly) loads the avatar of the local user through it.
 		/// </para>
 		/// </summary>
 		public static IAvatarAPI AvatarAPI
@@ -49,7 +49,7 @@ namespace Nox.XR.Runtime {
 		/// <summary>
 		/// API of the users mod: null when the mod is not loaded.
 		/// <para>
-		/// Public because the v2 XR rig (in its own assembly) reads the avatar of the current user through it.
+		/// Public because the XR rig (in its own assembly) reads the avatar of the current user through it.
 		/// </para>
 		/// </summary>
 		public static IUserAPI UserAPI
@@ -104,7 +104,7 @@ namespace Nox.XR.Runtime {
 		/// <c>null</c> and logs why instead of throwing.
 		/// </para>
 		/// </summary>
-		/// <param name="prefabName">Asset name, for example <see cref="XRProxySpawner.V2Prefab"/>.</param>
+		/// <param name="prefabName">Asset name, for example <see cref="XRProxySpawner.Prefab"/>.</param>
 		/// <param name="parent">Optional parent of the instance.</param>
 		/// <returns>The instance, or <c>null</c> when the asset cannot be instantiated.</returns>
 		public GameObject InstantiateAsset(string prefabName, Transform parent = null) {

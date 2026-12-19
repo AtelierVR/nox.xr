@@ -7,9 +7,8 @@ using Logger = Nox.CCK.Utils.Logger;
 
 namespace Nox.XR.Interactions {
 	/// <summary>
-	/// Bridges the XR grab binding to the two grabbers of a hand, the way the v1 <c>HandGrabConnector</c>
-	/// drove AutoHand's <c>Hand</c>: the rising edge grabs (near grab first, then a distance pull), the
-	/// falling edge releases with the hand throw power.
+	/// Bridges the XR grab binding to the two grabbers of a hand: the rising edge grabs (near grab first,
+	/// then a distance pull), the falling edge releases with the hand throw power.
 	/// <para>
 	/// The binding is read live every frame - it is an axis, so both edges are detected - and nothing is
 	/// cached: the active runtime owns the values.
@@ -31,7 +30,7 @@ namespace Nox.XR.Interactions {
 		[SerializeField, Tooltip("Base key of the grab binding, suffixed with the hand side ('select.left' / 'select.right').")]
 		private string grabBinding = "select";
 
-		[SerializeField, Tooltip("Fallback grab binding tried with the main one (AutoHand grabs with the trigger). Empty disables it.")]
+		[SerializeField, Tooltip("Fallback grab binding tried with the main one. Empty disables it.")]
 		private string altGrabBinding = "activate";
 
 		[SerializeField, Range(0f, 1f), Tooltip("Value at or above which the grab binding counts as pressed.")]
@@ -149,9 +148,9 @@ namespace Nox.XR.Interactions {
 		}
 
 		/// <summary>
-		/// Crushes the object the hand holds, the way AutoHand fires <c>onSqueeze</c> when the squeeze input is pressed on a
-		/// held grabbable: the grip axis of the hand is the squeeze here, so closing the hand further on what it already
-		/// carries is the gesture. The object decides what it means (a shape key, a sound, a break).
+		/// Crushes the object the hand holds when the squeeze input is pressed on a held grabbable: the grip axis of
+		/// the hand is the squeeze here, so closing the hand further on what it already carries is the gesture. The
+		/// object decides what it means (a shape key, a sound, a break).
 		/// </summary>
 		private void UpdateSqueeze() {
 			var grabber = near != null && near.HeldGrabbable != null

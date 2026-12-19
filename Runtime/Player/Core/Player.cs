@@ -17,7 +17,7 @@ namespace Nox.XR.Player {
 	public delegate void PlayerEvent(Player player);
 
 	/// <summary>
-	/// Physics-based player body, open-source replacement of AutoHand's <c>AutoHandPlayer</c>.
+	/// Physics-based player body.
 	/// <para>
 	/// The player is <b>not</b> a controller: it never reads input. It receives <see cref="Move"/> and
 	/// <see cref="Turn"/> from whatever controller is active (XR controllers, keyboard, AI...) and only
@@ -26,7 +26,7 @@ namespace Nox.XR.Player {
 	/// <para>
 	/// Every tracked limb is a <see cref="Part"/> identified by its <see cref="EntityRig"/>
 	/// (for example <see cref="Head"/>, <see cref="Hand"/> and <see cref="Foot"/>).
-	/// This replaces the hardcoded <c>handLeft</c>/<c>handRight</c> fields of AutoHand: hands are simply
+	/// This replaces the hardcoded <c>handLeft</c>/<c>handRight</c> fields: hands are simply
 	/// <c>EntityRig.LeftHand</c> and <c>EntityRig.RightHand</c> parts.
 	/// </para>
 	/// <para>
@@ -235,7 +235,7 @@ namespace Nox.XR.Player {
 
 		public Transform ForwardFollow => forwardFollow;
 
-		/// <summary>Camera of the head part, if any (AutoHand compatibility).</summary>
+		/// <summary>Camera of the head part, if any.</summary>
 		public Camera headCamera => Head ? Head.Camera : null;
 
 		public Head Head => GetPart(EntityRig.Head) as Head;

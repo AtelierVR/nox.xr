@@ -42,7 +42,7 @@ namespace Nox.XR.Player {
 		private bool applyBeforeRender = true;
 
 		/// <summary>
-		/// Settings of the physics follower, the equivalents of AutoHand's <c>HandFollow</c>: the body is pulled
+		/// Settings of the physics follower: the body is pulled
 		/// towards its follow point by a velocity servo and a drag that grows as it gets there.
 		/// </summary>
 		[Serializable]
@@ -95,38 +95,38 @@ namespace Nox.XR.Player {
 			public float gripBlendTime;
 
 			[Min(0f), Tooltip("Shortest distance the smoothed follow point covers towards the tracked pose in one step, " +
-							  "in metres (AutoHand maxMoveToDistance).")]
+							  "in metres.")]
 			public float maxMoveToDistance;
 
 			[Min(0f), Tooltip("Smallest angle the smoothed follow point covers towards the tracked rotation in one step, " +
-							  "in degrees (AutoHand maxMoveToAngle).")]
+							  "in degrees.")]
 			public float maxMoveToAngle;
 
-			[Min(0.001f), Tooltip("Lightest the body gets when it sits on its follow point, in kg (AutoHand minMass).")]
+			[Min(0.001f), Tooltip("Lightest the body gets when it sits on its follow point, in kg.")]
 			public float minMass;
 
-			[Min(0.001f), Tooltip("Heaviest the body gets when it lags behind its follow point, in kg (AutoHand maxMass).")]
+			[Min(0.001f), Tooltip("Heaviest the body gets when it lags behind its follow point, in kg.")]
 			public float maxMass;
 
 			[Min(0.001f), Tooltip("Distance at which the distance part of the mass reaches its maximum, in metres " +
-								  "(AutoHand distanceMassMaxDistance).")]
+								  "")]
 			public float distanceMassMaxDistance;
 
-			[Min(0f), Tooltip("Share of the mass driven by the distance to the follow point (AutoHand distanceMassDifference).")]
+			[Min(0f), Tooltip("Share of the mass driven by the distance to the follow point.")]
 			public float distanceMassDifference;
 
 			[Min(0.001f), Tooltip("Angle at which the angle part of the mass reaches its maximum, in degrees " +
-								  "(AutoHand angleMassMaxAngle).")]
+								  "")]
 			public float angleMassMaxAngle;
 
-			[Min(0f), Tooltip("Share of the mass driven by the angle to the follow rotation (AutoHand angleMassDifference).")]
+			[Min(0f), Tooltip("Share of the mass driven by the angle to the follow rotation.")]
 			public float angleMassDifference;
 
 			[Min(0f), Tooltip("Distance the body may lag behind its follow point before it is pulled back onto it, " +
-							  "in metres (AutoHand maxFollowDistance).")]
+							  "in metres.")]
 			public float maxFollowDistance;
 
-			/// <summary>Values of the AutoHand hand, at its reference fixed step.</summary>
+			/// <summary>Values of the hand, at its reference fixed step.</summary>
 			public static Physics Default
 				=> new() {
 					positionStrength = 60f,
@@ -191,7 +191,7 @@ namespace Nox.XR.Player {
 		private Vector3 _targetPosition;
 		private Quaternion _targetRotation = Quaternion.identity;
 
-		// Smoothed follow point (AutoHand "move to"), in world space too.
+		// Smoothed follow point, in world space too.
 		private Vector3 _moveToPosition;
 		private Quaternion _moveToRotation = Quaternion.identity;
 		public Part Part {
@@ -300,7 +300,7 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Pulls the body towards the follow point the way AutoHand's <c>HandFollow</c> does: a velocity servo
+		/// Pulls the body towards the follow point: a velocity servo
 		/// plus a drag that grows as the body reaches its target, so it settles instead of bouncing around what it
 		/// touches. The contacts are then solved by the physics, which is what keeps the part out of the world.
 		/// <para>
@@ -417,7 +417,7 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Moves the smoothed follow point towards the tracked pose, with AutoHand's square root ramp: the extra
+		/// Moves the smoothed follow point towards the tracked pose, with a square root ramp: the extra
 		/// distance covered grows with the lag, so a hand that is thrown moves faster than one that is resting.
 		/// </summary>
 		private void SetMoveTo() {
@@ -432,7 +432,7 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Mass of the body, the way AutoHand's <c>SetMass</c> derives it: light when the body sits on its follow
+		/// Mass of the body: light when the body sits on its follow
 		/// point, heavy when it lags behind or is twisted away from it, so a hand blocked by the world pushes with
 		/// its own weight instead of teleporting through.
 		/// </summary>
@@ -451,7 +451,7 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// AutoHand's <c>CheckHandMaxDistance</c>: a body that lags more than <see cref="Physics.maxFollowDistance"/>
+		/// A body that lags more than <see cref="Physics.maxFollowDistance"/>
 		/// behind its follow point is pulled back onto it.
 		/// <para>
 		/// A body the world is holding (a hand pressed on a wall while the player walks) is left where it is: pulling it

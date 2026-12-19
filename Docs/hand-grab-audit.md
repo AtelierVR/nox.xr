@@ -96,4 +96,4 @@ Severities: **blocker** = grabbing is visibly broken, **major** = wrong or unsta
 
 - The hand is the master of its own position and rotation: a grab never moves and never rotates the hand (nor the controller behind it).
 - The grabbed object is moved and rotated so that the point the grab touched lands on the palm centre, and the touched face lies flat against the palm.
-- Fingers conform per finger, like AutoHand's `BendFingerUntilHit`: each finger sweeps its own curl until its tip reaches the object, so a flat panel holds a flat hand and an edge curls the fingers around it.
+- Fingers conform per finger: each finger sweeps its own curl until its tip reaches the object, so a flat panel holds a flat hand and an edge curls the fingers around it.

@@ -1,7 +1,6 @@
 # Nox.XR.Player
 
-Open-source, AutoHand-free player body. This is the modern replacement of AutoHand's
-`AutoHandPlayer` (not of `XRController`: the player never reads input, a controller drives it).
+Open-source player body. The player never reads input: a controller drives it.
 
 Several `Player` instances can coexist in a scene (local player, debug/ghost player, NPC bodies):
 the component has no singleton and every instance owns its own part registry. The active ones are
@@ -59,7 +58,7 @@ The prefab is instantiated as `Nox Player` in `Assets/OpenME.unity`.
   tracker it creates. A part exists in the registry because somebody registered it, not because it
   happens to be a child of the player.
 
-This removes AutoHand's hardcoded `handLeft` / `handRight` fields: adding a new limb only requires
+This removes the hardcoded `handLeft` / `handRight` fields: adding a new limb only requires
 a new `Part` subclass with its own rig slot.
 
 ### Enabling / disabling parts
@@ -124,16 +123,16 @@ node poses come from the loader packages through `INodeProvider`:
 | `Hand` | `LeftHand` / `RightHand` | Rigidbody follow, grabbing, climbing and pushing hooks |
 | `Foot` | `LeftFoot` / `RightFoot` | Ground probing used before the capsule fallback |
 
-## Interfaces replacing AutoHand components
+## Interaction interfaces
 
-| AutoHand | Nox |
+| Interaction | Nox |
 |---|---|
 | `Grabbable` | `IGrabbable` |
 | `Climbable` | `IClimbable` |
 | `Pushable` | `IPushable` |
 
-Implement those interfaces on any object to make it interact with a `Hand`. Nothing in this
-assembly references AutoHand, so the player can ship with any interaction stack.
+Implement those interfaces on any object to make it interact with a `Hand`, so the player can ship
+with any interaction stack.
 
 ## Driving the player
 

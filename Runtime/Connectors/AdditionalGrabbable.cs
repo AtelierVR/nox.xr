@@ -1,4 +1,3 @@
-using Autohand;
 using Nox.CCK.Development;
 using Nox.Interactions;
 using UnityEngine;
@@ -6,12 +5,10 @@ using Gizmos = Nox.CCK.Development.Gizmos;
 
 namespace Nox.XR.Runtime.Connectors {
 	/// <summary>
-	/// Companion for a <see cref="Grabbable"/> that adds grab conditions on top of the grabbable's own ones.
+	/// Companion for a grabbable that adds grab conditions on top of the grabbable's own ones.
 	/// <para>
-	/// Place it on (or under) a grabbable; <see cref="HandGrabConnector"/> finds it on the highlighted
-	/// grabbable and calls <see cref="CanGrab"/> just before grabbing. The grabbable's own
-	/// <see cref="Grabbable.CanGrab(Hand)"/> is kept as the base, then these conditions are added, tested
-	/// against a collider (default: the grabbable's first collider):
+	/// Placed on (or under) a grabbable, its <see cref="CanGrab(Vector3, Vector3)"/> is tested before
+	/// grabbing, against a collider (default: the grabbable's collider):
 	/// </para>
 	/// <list type="bullet">
 	/// <item><see cref="allowedSide"/>: the palm must be on that local side of the collider (e.g. behind a panel);</item>
@@ -43,11 +40,7 @@ namespace Nox.XR.Runtime.Connectors {
 
 		private Collider _collider;
 
-		/// <summary>Grabbable this component adds conditions to (looked up on the parents).</summary>
-		public Grabbable GetGrabbable()
-			=> GetComponentInParent<Grabbable>();
-
-		/// <summary>Collider the conditions are tested against (default: the first collider of the grabbable).</summary>
+		/// <summary>Collider the conditions are tested against (default: the grabbable's collider).</summary>
 		public Collider ConditionCollider {
 			get {
 				if (conditionCollider != null)
@@ -55,12 +48,6 @@ namespace Nox.XR.Runtime.Connectors {
 
 				if (_collider == null) {
 					_collider = GetComponent<Collider>();
-
-					if (_collider == null) {
-						var grab = GetGrabbable();
-						if (grab != null)
-							_collider = grab.GetComponentInChildren<Collider>();
-					}
 
 					if (_collider == null && GetComponentInParent<IGrabColliders>() is { } colliders && colliders.GrabColliders.Count > 0)
 						_collider = colliders.GrabColliders[0];
@@ -96,22 +83,6 @@ namespace Nox.XR.Runtime.Connectors {
 			}
 
 			return true;
-		}
-
-		/// <summary>
-		/// Extra grab conditions. Keeps the grabbable's own <see cref="Grabbable.CanGrab(Hand)"/> as the base,
-		/// then applies the position / distance / angle conditions. Returns true when the grab is allowed.
-		/// </summary>
-		public bool CanGrab(Hand hand) {
-			var grabbable = GetGrabbable();
-			if (grabbable != null && !grabbable.CanGrab(hand))
-				return false;
-
-			if (hand == null || hand.palmTransform == null)
-				return true;
-
-			var palm = hand.palmTransform;
-			return CanGrab(palm.position, palm.forward);
 		}
 
 		private static Vector3 Abs(Vector3 v)

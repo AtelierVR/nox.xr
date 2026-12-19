@@ -97,8 +97,7 @@ namespace Nox.XR.Bindings {
 		/// <summary>
 		/// Identifiant du binding dans le système de key bindings (<c>Nox.KeyBindings</c>) :
 		/// c'est la clé de configuration (<c>settings.key_bindings.&lt;catégorie&gt;.&lt;clé&gt;</c>)
-		/// et la chaîne comparée par les connecteurs du prefab XR
-		/// (ex. <c>FingerKeybindConnector.BindKey</c>).
+		/// et la chaîne comparée par les connecteurs du prefab XR.
 		///
 		/// <para>
 		/// <b>Ne jamais la changer</b> : les overrides sauvegardés par les joueurs et les valeurs

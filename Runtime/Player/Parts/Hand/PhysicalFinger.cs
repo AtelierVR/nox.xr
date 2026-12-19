@@ -363,7 +363,7 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Sizes the colliders on the chain, the way the AutoHand conversion does: a capsule and its transition
+		/// Sizes the colliders on the chain: a capsule and its transition
 		/// box on every phalanx. The tip carries none: its poke is the fingertip, and the grip of that poke is
 		/// taken by the capsule of the last phalanx. Lengths are measured in the local space of the bone, so a
 		/// scaled hand part keeps finger sized colliders.

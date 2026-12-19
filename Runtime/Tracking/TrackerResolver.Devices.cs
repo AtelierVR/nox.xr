@@ -22,7 +22,7 @@ namespace Nox.XR.Runtime.Tracking {
 		/// Space the XR device poses are expressed in: the camera floor offset of the <see cref="XROrigin"/>
 		/// (the object the XR camera is a child of), not the rig root, which sits anywhere in the world.
 		/// <para>
-		/// The v2 player rig has no <see cref="XROrigin"/>: its tracked parts are written by <c>XRFollow</c> in
+		/// The player rig has no <see cref="XROrigin"/>: its tracked parts are written by <c>XRFollow</c> in
 		/// the player tracking container, so the raw device poses are relative to that container. Without this
 		/// fallback the calibration and the diagnostics would read raw poses as if they were world space, and
 		/// every tracker would appear away from the player.

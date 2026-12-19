@@ -86,7 +86,7 @@ namespace Nox.XR.Player {
 			=> palm;
 
 		/// <summary>
-		/// Physics material given to every solid collider of the hand: frictionless, the way AutoHand's own hand is
+		/// Physics material given to every solid collider of the hand: frictionless, the way the physical hand is
 		/// set up. Without it the servo keeps pressing the hand into what it touches, the friction turns that
 		/// pressure into a tangential force, and the hand sticks instead of sliding along the surface.
 		/// </summary>
@@ -372,7 +372,7 @@ namespace Nox.XR.Player {
 			palm.size = size;
 		}
 
-		/// <summary>Palm volume of the hand, built as a child node like the AutoHand palm collider.</summary>
+		/// <summary>Palm volume of the hand, built as a child node.</summary>
 		private BoxCollider PalmVolume() {
 			if (palm)
 				return palm;
@@ -391,8 +391,8 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Recomputes the query volume of the whole hand from its solid colliders, the way the AutoHand
-		/// conversion does: a trigger, disabled, used for box casts rather than for collisions.
+		/// Recomputes the query volume of the whole hand from its solid colliders:
+		/// a trigger, disabled, used for box casts rather than for collisions.
 		/// </summary>
 		public void AlignEncapsulation() {
 			if (!equip)

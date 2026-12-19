@@ -1,19 +1,14 @@
 #if UNITY_EDITOR
-using System.Linq;
 using Cysharp.Threading.Tasks;
 using UnityEditor;
 using UnityEngine;
-using Nox.Avatars.Rigging;
-using Nox.CCK.Avatars.Rigging;
-using Nox.CCK.Entities;
 using Nox.XR.Runtime;
 using Nox.XR.Runtime.Settings;
 using Nox.XR.Runtime.Tracking;
 using Logger = Nox.CCK.Utils.Logger;
 
 namespace Nox.XR.Editor {
-	[CustomEditor(typeof(XRController))]
-	public class XRProxyEditor : UnityEditor.Editor {
+	public static class XRProxyEditor {
 
 		// La position d'un sous-menu dans "Nox/" est dérivée des priorités de ses enfants.
 		// Pour rester collé aux autres sous-menus Nox (priorité par défaut 1000), TOUTES
@@ -132,79 +127,6 @@ namespace Nox.XR.Editor {
 				client.Quit().Forget();
 		}
 
-		public override void OnInspectorGUI() {
-			base.OnInspectorGUI();
-
-			var controller = (XRController)target;
-			if (!controller) {
-				EditorGUILayout.LabelField("Controller is null");
-				return;
-			}
-
-			var abilities = controller.GetAbilities();
-			if (abilities == null || abilities.Count == 0) {
-				EditorGUILayout.LabelField("No abilities found");
-			} else {
-				EditorGUILayout.LabelField($"Abilities ({abilities.Count})");
-				foreach (var ability in abilities)
-					EditorGUILayout.TextField(
-						$" - {ability.Key}",
-						ability.Value.ToString()
-					);
-			}
-
-			EditorGUILayout.Space();
-
-			EditorGUILayout.ObjectField(controller.GetAvatar()?.Descriptor.Anchor, typeof(GameObject), true);
-
-			EditorGUILayout.Space();
-
-			DrawParts(controller);
-		}
-
-		/// <summary>
-		/// Tracked parts exposed by the controller - the very values the parts driver writes on the rig and
-		/// that are sent to the network - with, for each of them, the rig part receiving it and how far the
-		/// rig part currently is from that value. A delta that does not shrink on a live part means the rig
-		/// did not follow it (no rig, weight at 0, or another writer on the same transform).
-		/// </summary>
-		private static void DrawParts(XRController controller) {
-			var parts = controller.GetParts();
-			if (parts == null || parts.Count == 0) {
-				EditorGUILayout.LabelField("No parts found");
-				return;
-			}
-
-			var rig = controller.GetAvatar()?.Descriptor
-				?.GetModules<IRigProvider>()
-				.FirstOrDefault()?.Rig;
-
-			EditorGUILayout.LabelField($"Parts ({parts.Count})");
-			foreach (var (partId, part) in parts) {
-				part.GetPositionAndRotation(out var position, out var rotation);
-
-				EditorGUILayout.LabelField($"{partId.ToEntityRig()} ({partId})");
-				EditorGUILayout.TextField(" - position", position.ToString("F3"));
-				EditorGUILayout.TextField(" - rotation", rotation.eulerAngles.ToString("F1"));
-
-				if (rig == null) {
-					EditorGUILayout.LabelField(" - rig", "none");
-					continue;
-				}
-
-				if (!RigPartDriver.TryGetPart(rig, partId, out var rigPart)) {
-					EditorGUILayout.LabelField(" - rig part", "not exposed by the rig");
-					continue;
-				}
-
-				EditorGUILayout.ObjectField(" - rig part", rigPart, typeof(Transform), true);
-				EditorGUILayout.TextField(" - rig delta (m)", Vector3.Distance(rigPart.position, position).ToString("F4"));
-			}
-		}
-
-		public override bool RequiresConstantRepaint() {
-			return true;
-		}
 	}
 }
 #endif

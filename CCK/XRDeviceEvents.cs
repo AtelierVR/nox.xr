@@ -9,7 +9,7 @@ namespace Nox.CCK.XR {
 	/// <para>
 	/// Un provider les expose via <see cref="IXRInputProvider"/> : les consommateurs (nox.xr, le
 	/// calibrage du corps entier...) s'abonnent ainsi au <b>provider</b> au lieu d'écouter InputDevices
-	/// directement, et continuent de fonctionner si le provider change (AutoHand en remplace un autre,
+	/// directement, et continuent de fonctionner si le provider change (un provider en remplace un autre,
 	/// un provider de test, ...).
 	/// </para>
 	/// </summary>

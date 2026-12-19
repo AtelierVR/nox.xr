@@ -5,7 +5,7 @@ using Logger = Nox.CCK.Utils.Logger;
 
 namespace Nox.XR.Player {
 	/// <summary>
-	/// Grab pipeline of the hand, following AutoHand's <c>Hand.GrabObject</c>: a press resolves how the object comes into
+	/// Grab pipeline of the hand: a press resolves how the object comes into
 	/// the hand (the hand reaches it, or the object flies to the hand), attaches it, wraps the fingers and links the joint
 	/// of a physical hold.
 	/// </summary>
@@ -30,13 +30,13 @@ namespace Nox.XR.Player {
 		private float maxReachOffset = 0.25f;
 
 		[Header("Gentle grab")]
-		[SerializeField, Min(0f), Tooltip("Speed at which the hand eases back onto the controller after a grab, as AutoHand's gentleGrabSpeed.")]
+		[SerializeField, Min(0f), Tooltip("Speed at which the hand eases back onto the controller after a grab.")]
 		private float gentleGrabSpeed = 2f;
 
-		[SerializeField, Tooltip("Ease the hand back onto its controller after a grab instead of leaving it on the object (AutoHand's useGentleGrab).")]
+		[SerializeField, Tooltip("Ease the hand back onto its controller after a grab instead of leaving it on the object.")]
 		private bool useGentleGrab = true;
 
-		[SerializeField, Min(0f), Tooltip("Amplifies the return speed of the hand on the controller movement during a gentle grab (AutoHand's velocityGrabHandAmplifier).")]
+		[SerializeField, Min(0f), Tooltip("Amplifies the return speed of the hand on the controller movement during a gentle grab.")]
 		private float velocityGrabHandAmplifier = 600f;
 
 		private Vector3 grabPositionOffset = Vector3.zero;
@@ -48,7 +48,7 @@ namespace Nox.XR.Player {
 		/// <summary>Type of the grab in progress, read by the grabbable while it captures the hold.</summary>
 		private GrabType _activeGrabType = GrabType.HandToGrabbable;
 
-		/// <summary>Palm of the hand (AutoHand's <c>palmTransform</c>): the avatar palm, else the follow target.</summary>
+		/// <summary>Palm of the hand: the avatar palm, else the follow target.</summary>
 		public Transform Palm {
 			get {
 				var palm = PoseHand?.Palm;
@@ -56,19 +56,19 @@ namespace Nox.XR.Player {
 			}
 		}
 
-		/// <summary>Resets the grab offset created on grab for a smoother hand return (AutoHand ResetGrabOffset).</summary>
+		/// <summary>Resets the grab offset created on grab for a smoother hand return.</summary>
 		public void ResetGrabOffset() {
 			var followPoint = MoveTo ? MoveTo : transform;
 			grabPositionOffset = transform.position - followPoint.position;
 			grabRotationOffset = Quaternion.Inverse(followPoint.rotation) * transform.rotation;
 		}
 
-		/// <summary>Grabs the current target. The blend duration scales with the distance, like AutoHand's <c>GetGrabTime</c>:</summary>
+		/// <summary>Grabs the current target. The blend duration scales with the distance:</summary>
 		/// a contact grab is nearly instant, a reach grab takes the longest.
 		/// <para>
 		/// A <c>HandToGrabbable</c> grab is the hand that goes to the object and comes back with it. A
 		/// <c>GrabbableToHand</c> grab brings the object onto the palm, unless the object is too heavy to be moved that
-		/// way: the hand goes to it then, the way AutoHand falls back on the hand-to-grabbable grab for an object it
+		/// way: the hand goes to it then, falling back on the hand-to-grabbable grab for an object it
 		/// cannot bring in.
 		/// </para>
 		/// </summary>
@@ -138,7 +138,7 @@ namespace Nox.XR.Player {
 		/// Grab type of a grabbable: its own preference wins, else the one of the hand.
 		/// <para>
 		/// An object that flies to the hand is grabbed the other way when another hand already holds it, or when it is
-		/// not carried on the grab point (AutoHand: <c>HeldCount() &gt; 0 || !parentOnGrab</c>): the second hand goes to
+		/// not carried on the grab point: the second hand goes to
 		/// the object, so it lands on it instead of leaving the offset the object had when it stopped on the first hand.
 		/// </para>
 		/// </summary>
@@ -159,7 +159,7 @@ namespace Nox.XR.Player {
 			   && (grabbable.State == GrabState.Held || grabbable is IGrabGroup { HeldCount: > 0 });
 
 		/// <summary>
-		/// Whether the object is carried on the grab point, the equivalent of AutoHand's <c>parentOnGrab</c>: a weightless
+		/// Whether the object is carried on the grab point: a weightless
 		/// hold is (the object follows the grab point), a joint hold is not (the physics carries it), and pulling such an
 		/// object onto the hand would fight its joint.
 		/// </summary>

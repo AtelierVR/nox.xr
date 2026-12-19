@@ -10,7 +10,7 @@ using GrabSource = Nox.Interactions.GrabSource;
 
 namespace Nox.XR.Player {
 	/// <summary>
-	/// Grab contract of the hand: the hand <b>is</b> the grabber, the way AutoHand keeps everything on its <c>Hand</c>, so
+	/// Grab contract of the hand: the hand <b>is</b> the grabber, so
 	/// the grabbable contract of <c>nox.interactions</c> addresses the hand itself instead of a separate component.
 	/// <para>
 	/// The state machine is the one of <c>GrabberBase</c> (held / target / state), the targeting is the shared
@@ -25,7 +25,7 @@ namespace Nox.XR.Player {
 		[SerializeField, Tooltip("Layers of the grabbables the palm can take. Empty uses the grabbable layer mask.")]
 		private LayerMask grabLayers;
 
-		[SerializeField, Tooltip("Layers ignored by the targeting, whatever the grab layers say (AutoHand's ignoreGrabCheckLayers): the palm grabs and highlights through them.")]
+		[SerializeField, Tooltip("Layers ignored by the targeting, whatever the grab layers say: the palm grabs and highlights through them.")]
 		private LayerMask grabIgnoreLayers;
 
 		[SerializeField, Tooltip("Highlight the grabbable the palm is aimed at.")]
@@ -34,7 +34,7 @@ namespace Nox.XR.Player {
 		[SerializeField, Tooltip("Highlight material used while the palm aims at a grabbable.")]
 		private Material grabHighlightMaterial;
 
-		[SerializeField, Min(1f), Tooltip("How many times per second the target is recomputed (AutoHand uses 30).")]
+		[SerializeField, Min(1f), Tooltip("How many times per second the target is recomputed.")]
 		private float targetRate = 30f;
 
 		private readonly Collider[] _targetingBuffer = new Collider[GrabberTargeting.BufferSize];
@@ -74,7 +74,7 @@ namespace Nox.XR.Player {
 			=> transform;
 
 		/// <summary>
-		/// Centre of the palm volume (AutoHand's <c>palmTransform</c>): where an object coming into the hand is aimed, and the
+		/// Centre of the palm volume: where an object coming into the hand is aimed, and the
 		/// origin the targeting and the contact are measured from. The palm node of the avatar is the wrist, which sits a few
 		/// centimetres behind the palm itself.
 		/// </summary>
@@ -197,7 +197,7 @@ namespace Nox.XR.Player {
 
 		/// <summary>
 		/// Offsets the hand from its tracked pose: an object held by several grabbers drags each hand onto itself, the way
-		/// AutoHand's <c>grabPositionOffset</c> keeps a second hand on what the first one carries.
+		/// The grab position offset keeps a second hand on what the first one carries.
 		/// </summary>
 		public void SetOffset(Vector3 position, Quaternion rotation)
 			=> SetHoldOffset(position, rotation);
@@ -215,8 +215,8 @@ namespace Nox.XR.Player {
 			=> PhysicsFollow || Body;
 
 		/// <summary>
-		/// Whether this hand may take the object, the way AutoHand's <c>Hand.CanGrab</c> sits in front of the grabbable
-		/// one: the hand must be free (a grab already in progress, a hold in place, or a release underway all refuse), and
+		/// Whether this hand may take the object:
+		/// the hand must be free (a grab already in progress, a hold in place, or a release underway all refuse), and
 		/// the object must accept this grabber.
 		/// </summary>
 		public bool CanGrab(IGrabbable grabbable)
@@ -330,7 +330,7 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Looks for a grabbable under the palm, the way AutoHand's highlighter does. The overlap and the contact are both
+		/// Looks for a grabbable under the palm. The overlap and the contact are both
 		/// measured from the palm, which is where a grabbed object comes onto the hand, so the distance the targeting
 		/// reports is the one the object actually travels.
 		/// </summary>
@@ -365,7 +365,7 @@ namespace Nox.XR.Player {
 			}
 		}
 
-		/// <summary>AutoHand-style targeting tick: recompute the object under the palm a few times per second.</summary>
+		/// <summary>Targeting tick: recompute the object under the palm a few times per second.</summary>
 		private void UpdateTargeting() {
 			if (Time.time < _nextTarget)
 				return;
@@ -399,7 +399,7 @@ namespace Nox.XR.Player {
 			=> UpdateTargeting();
 
 		/// <summary>
-		/// AutoHand's gentle grab: while holding a weightless object the hand eases back to neutral instead of
+		/// Gentle grab: while holding a weightless object the hand eases back to neutral instead of
 		/// snapping, unless <see cref="useGentleGrab"/> is disabled on the hand or the object disables it.
 		/// </summary>
 		private void UpdateGentleGrab() {

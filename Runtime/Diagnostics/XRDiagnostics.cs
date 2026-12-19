@@ -159,7 +159,7 @@ namespace Nox.XR.Runtime.Diagnostics {
 				sb.Append(indent).Append("devices: ").Append(DeviceCount)
 					.Append(", standalone trackers: ").Append(HardwareTrackerNodeCount)
 					.Append(", trackers used: ").Append(TrackerCount).AppendLine();
-				sb.Append(indent).Append("XRController is the active proxy: ").Append(XRControllerActive).AppendLine();
+				sb.Append(indent).Append("XR proxy is the active controller: ").Append(XRControllerActive).AppendLine();
 				sb.Append(indent).Append("origin: ").Append(Origin ?? "(none)")
 					.Append(" @ ").Append(OriginPosition)
 					.Append(" — avatar scale: ").Append(AvatarScale.ToString("0.###", CultureInfo.InvariantCulture)).AppendLine();
@@ -439,7 +439,7 @@ namespace Nox.XR.Runtime.Diagnostics {
 
 			// Reported even in edit mode: without that API the proxy state cannot be read at all.
 			if (_controllerApiWarning)
-				hints.Add("The controllers mod API is unavailable (XRController.IsCurrent() failed): the XR proxy state cannot be read.");
+				hints.Add("The controllers mod API is unavailable (XRProxySpawner.IsProxyCurrent() failed): the XR proxy state cannot be read.");
 
 			// Trackers the active XR runtime cannot expose but another provider can (a tracker with no
 			// role, a hands-role tracker, a network backend...): each provider reports its own state.
@@ -475,7 +475,7 @@ namespace Nox.XR.Runtime.Diagnostics {
 		}
 
 		/// <summary>
-		/// <c>XRController.IsCurrent()</c> goes through the controllers mod: that mod is optional and
+		/// <c>XRProxySpawner.IsProxyCurrent()</c> goes through the controllers mod: that mod is optional and
 		/// its API does not exist before the mods are initialized. The call is guarded because a
 		/// diagnostic runs from editor panels and from the control server, where an exception would
 		/// break the caller (the panel tick, the mod update loop) instead of just reporting.
@@ -490,11 +490,11 @@ namespace Nox.XR.Runtime.Diagnostics {
 				return false;
 
 			try {
-				return XRController.IsCurrent();
+				return XRProxySpawner.IsProxyCurrent();
 			} catch (Exception e) {
 				if (!_controllerApiWarning) {
 					_controllerApiWarning = true;
-					Logger.LogWarning($"XRController.IsCurrent() is unavailable: {e.Message}", tag: nameof(XRDiagnostics));
+					Logger.LogWarning($"XRProxySpawner.IsProxyCurrent() is unavailable: {e.Message}", tag: nameof(XRDiagnostics));
 				}
 
 				return false;

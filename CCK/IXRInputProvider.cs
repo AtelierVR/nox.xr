@@ -9,7 +9,7 @@ namespace Nox.CCK.XR {
 	public interface IXRInputProvider {
 		/// <summary>
 		/// Devices XR du provider : c'est lui qui sait d'où ils viennent (<see cref="InputDevices"/>,
-		/// SteamVR, AutoHand...) et qui prévient quand ils apparaissent, disparaissent ou changent de
+		/// SteamVR, autre provider...) et qui prévient quand ils apparaissent, disparaissent ou changent de
 		/// configuration. Les consommateurs s'y abonnent via <see cref="XRInputs.DeviceConnected"/>.
 		/// </summary>
 		UnityEvent<InputDevice> DeviceConnected { get; }

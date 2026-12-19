@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using Autohand;
 using Nox.XR.Runtime.Settings;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.UI;
@@ -20,34 +19,16 @@ namespace Nox.XR.Runtime.Connectors {
 	/// </para>
 	/// </summary>
 	public class HandPokeConnector : MonoBehaviour {
-		private Hand _hand;
 		private Func<bool> _grabbing;
 		private readonly Dictionary<string, float> _fingerValues = new();
 		private readonly Dictionary<string, bool> _bent = new();
 		private (string key, PokeInteractor poke)[] _pokes = Array.Empty<(string, PokeInteractor)>();
 
 		/// <summary>
-		/// Hand that actually carries the grab: the physical duplicate created by <c>NoxAutoHandVRIK</c>.
-		/// This connector normally lives on that very duplicate — the pokes and the colliders belong to the
-		/// body that collides and grabs — and the reference is then left <c>null</c>, the local hand being
-		/// used. Set it explicitly only when the pokes sit on another hand than the one that grabs (the
-		/// avatar's own hand kept as the physical body when no duplicate is built).
-		/// </summary>
-		public Hand physicalHand { get; set; }
-
-		public void Setup(Hand hand, (string key, PokeInteractor poke)[] pokes) {
-			_hand = hand;
-			_grabbing = null;
-			_pokes = pokes ?? Array.Empty<(string key, PokeInteractor poke)>();
-			RefreshAllPokes();
-		}
-
-		/// <summary>
-		/// Drives pokes that do not belong to an AutoHand hand: the physical hand of a <c>Nox.XR.Player.Hand</c>,
-		/// which builds its own fingers and pokes. The grab state then comes from <paramref name="grabbing"/>.
+		/// Drives the pokes of a physical hand of a <c>Nox.XR.Player.Hand</c>, which builds its own fingers and
+		/// pokes. The grab state comes from <paramref name="grabbing"/>.
 		/// </summary>
 		public void SetupPokes((string key, PokeInteractor poke)[] pokes, Func<bool> grabbing) {
-			_hand = null;
 			_grabbing = grabbing;
 			_pokes = pokes ?? Array.Empty<(string, PokeInteractor)>();
 			RefreshAllPokes();
@@ -76,7 +57,7 @@ namespace Nox.XR.Runtime.Connectors {
 		/// its fingers crossing the threshold.
 		/// </summary>
 		private void Update() {
-			if (_hand == null && _grabbing == null)
+			if (_grabbing == null)
 				return;
 
 			RefreshAllPokes();
@@ -156,12 +137,7 @@ namespace Nox.XR.Runtime.Connectors {
 		private static bool PressesUi(PokeInteractor poke, XRUIInputModule module)
 			=> module && module.GetTrackedDeviceModel(poke, out var model) && model.select;
 
-		private bool IsGrabbing() {
-			if (_grabbing != null)
-				return _grabbing();
-
-			var hand = physicalHand != null ? physicalHand : _hand;
-			return hand != null && (hand.IsGrabbing() || hand.IsHolding());
-		}
+		private bool IsGrabbing()
+			=> _grabbing != null && _grabbing();
 	}
 }

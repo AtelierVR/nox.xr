@@ -180,7 +180,7 @@ namespace Nox.XR.Runtime.Operators {
 			if (calibration == null)
 				return UniTask.FromResult<IOutput>(OperatorOutput.Error(
 					XRProxySpawner.IsProxyCurrent()
-						? "Full-body calibration is unavailable: the active XR proxy does not provide it (the v2 player rig has no calibration component)."
+						? "Full-body calibration is unavailable: the active XR proxy does not provide it (the player rig has no calibration component)."
 						: "Full-body calibration is unavailable: the XR proxy is not created (no XR session or not the active controller)."
 				));
 

@@ -31,7 +31,7 @@ namespace Nox.CCK.XR {
 		/// Provider de repli, installé par nox.xr au démarrage.
 		/// <para>
 		/// Sans lui, <see cref="Provider"/> reste <c>null</c> tant qu'un provider spécifique
-		/// (AutoHand, ...) n'a pas démarré, et <see cref="HasHeadset"/> répondait donc
+		/// n'a pas démarré, et <see cref="HasHeadset"/> répondait donc
 		/// "pas de casque" même avec un casque connecté.
 		/// </para>
 		/// </summary>

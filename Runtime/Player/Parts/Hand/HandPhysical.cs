@@ -277,8 +277,8 @@ namespace Nox.XR.Player {
 		}
 
 		/// <summary>
-		/// Hands the pokes of the fingers to a <see cref="HandPokeConnector"/>: the AutoHand path only equips the
-		/// duplicate it builds, so without this the pokes of the physical hand ignored the poke settings and
+		/// Hands the pokes of the fingers to a <see cref="HandPokeConnector"/>:
+		/// Without this the pokes of the physical hand ignored the poke settings and
 		/// stayed on whatever the open hand or a grab should have cut.
 		/// </summary>
 		private void RefreshPokes() {

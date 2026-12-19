@@ -39,7 +39,7 @@ namespace Nox.XR.Runtime {
 		public void OnInitializeMain(IMainModCoreAPI api) {
 			CoreAPI = api;
 
-				// Generic fallback: device detection must also work without a mod provider (AutoHand).
+				// Generic fallback: device detection must also work without a mod provider.
 			XRInputs.DefaultProvider ??= new UnityXR();
 
 			_lang = api.AssetAPI.GetAsset<LanguagePack>("lang.asset");

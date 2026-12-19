@@ -12,7 +12,7 @@ namespace Nox.XR.Player {
 	/// Tracked foot of a <see cref="Player"/>.
 	/// <para>
 	/// Feet give the player a real ground source: instead of only sweeping the body capsule
-	/// (AutoHand behaviour), <see cref="Player"/> asks each foot for its ground hit first.
+	///, <see cref="Player"/> asks each foot for its ground hit first.
 	/// </para>
 	/// </summary>
 	[AddComponentMenu("Nox/XR/Player/Foot Part")]

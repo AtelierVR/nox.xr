@@ -7,8 +7,8 @@ using UnityEngine;
 
 namespace Nox.XR.Interactions {
 	/// <summary>
-	/// Far grab of a physical hand, following the AutoHand distance grabber: a sphere cast from the pointer
-	/// targets a remote grabbable, a press selects it, and pulling it grabs it.
+	/// Far grab of a physical hand: a sphere cast from the pointer targets a remote grabbable, a press
+	/// selects it, and pulling it grabs it.
 	/// <para>
 	/// The ray holds the object itself, and it is not a physics grabber: the grabbable is made kinematic and follows
 	/// the ray, so the hand stays driven by its tracker and is never dragged by what it took (only a near grab is a
@@ -523,7 +523,7 @@ namespace Nox.XR.Interactions {
 			return _smoothForward;
 		}
 
-		/// <summary>Freezes the current target as the selection, the way AutoHand locks the contact point.</summary>
+		/// <summary>Freezes the current target as the selection, keeping the contact point where it was.</summary>
 		public bool Select() {
 			if (_selected != null || CurrentTarget == null)
 				return false;

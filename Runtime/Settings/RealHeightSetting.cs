@@ -10,8 +10,8 @@ namespace Nox.XR.Runtime.Settings {
 	/// Real height of the player, in metres (0 = not set): the height the player measures in real life, as
 	/// described by the headset and the trackers.
 	/// <para>
-	/// The player's pose is fitted to the avatar's proportions with it (see
-	/// <c>AvatarSyncConnector.RescaleTrackers</c>): a taller avatar enlarges the pose, a shorter one reduces it.
+	/// The player's pose is fitted to the avatar's proportions with it:
+	/// a taller avatar enlarges the pose, a shorter one reduces it.
 	/// The avatar itself is never rescaled, its own size is the reference.
 	/// </para>
 	/// </summary>

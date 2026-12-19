@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Linq;
-using Autohand;
 using Nox.Avatars;
 using Nox.Avatars.Parameters;
 using Nox.Avatars.Rigging;
@@ -22,16 +21,13 @@ namespace Nox.XR.Runtime.Tracking {
 	public partial class CalibrationManager : MonoBehaviour {
 		public static CalibrationManager Instance { get; private set; }
 
-		public AvatarLoaderConnector avatarLoader;
-		public AutoHandPlayer         player;
-
-		[Tooltip("Avatar calibrated by this manager when the proxy hosting it has no AvatarLoaderConnector (v2 player rig).")]
+		[Tooltip("Avatar calibrated by this manager.")]
 		[System.NonSerialized] public IRuntimeAvatar avatar;
 
-		[Tooltip("Root the calibration visuals are parented to when the proxy has no AutoHandPlayer.")]
+		[Tooltip("Root the calibration visuals are parented to.")]
 		public Transform root;
 
-		[Tooltip("Write the calibrated bones directly on the rig. The v2 rig does not need it: its parts follow the calibrated poses themselves.")]
+		[Tooltip("Write the calibrated bones directly on the rig. The player rig does not need it: its parts follow the calibrated poses themselves.")]
 		public bool driveRigParts = true;
 
 		[Tooltip("Align the avatar root on the head while calibrating. Must be off on a proxy whose avatar container already follows the head: the two alignments add up and the avatar slides away.")]
@@ -43,15 +39,15 @@ namespace Nox.XR.Runtime.Tracking {
 		/// <summary>Raised when a calibration starts (true) and when it is saved or cancelled (false).</summary>
 		public static readonly NoxEvent<bool> CalibrationStateChanged = new();
 
-		/// <summary>Avatar being calibrated: the loader of the v1 proxy, or the one bound by the v2 proxy.</summary>
+		/// <summary>Avatar being calibrated: the one bound by the player rig.</summary>
 		public IRuntimeAvatar Avatar
-			=> avatarLoader ? avatarLoader.GetAvatar() : avatar;
+			=> avatar;
 
 		/// <summary>Root the calibration visuals are parented to.</summary>
 		private Transform Root
-			=> player ? player.transform : root ? root : transform;
+			=> root ? root : transform;
 
-		/// <summary>Binds the avatar of a proxy that has no AvatarLoaderConnector.</summary>
+		/// <summary>Binds the avatar of the player rig.</summary>
 		public void Bind(IRuntimeAvatar target, Transform visualsRoot, bool driveParts = true, bool alignRoot = true) {
 			avatar        = target;
 			root          = visualsRoot;
@@ -158,7 +154,7 @@ namespace Nox.XR.Runtime.Tracking {
 				return;
 			}
 
-			// The v2 rig follows the calibrated poses through its parts: the scale it must compensate
+			// The player rig follows the calibrated poses through its parts: the scale it must compensate
 			// still comes from here.
 			if (!driveRigParts || !FullBodyTrackingSetting.Value) {
 				DriverTargets.Clear();

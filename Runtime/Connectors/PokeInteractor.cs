@@ -244,7 +244,7 @@ namespace Nox.XR.Runtime.Connectors {
 			=> clickUIOnDown = false;
 
 		/// <summary>
-		/// Finger axis of the poke: the tip bone's <c>up</c> axis (AutoHand convention).
+		/// Finger axis of the poke: the tip bone's <c>up</c> axis.
 		/// </summary>
 		public Vector3 Axis
 			=> transform.up;

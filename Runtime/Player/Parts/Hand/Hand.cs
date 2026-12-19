@@ -205,8 +205,8 @@ namespace Nox.XR.Player {
 
 		/// <summary>
 		/// Turns the hand physical: it is then driven by its follower while it carries a joint-held object, capped at
-		/// <paramref name="maxSpeed"/> (the held object's own speed, AutoHand's <c>maxHeldVelocity</c>). The mass is
-		/// left to the follower, which derives it from the lag, the way AutoHand's <c>HandFollow.SetMass</c> does.
+		/// <paramref name="maxSpeed"/> (the held object's own speed). The mass is
+		/// left to the follower, which derives it from the lag.
 		/// </summary>
 		public void BeginPhysical(float maxSpeed) {
 			if (!Body)

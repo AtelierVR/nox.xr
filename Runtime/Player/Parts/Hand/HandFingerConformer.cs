@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace Nox.XR.Player {
 	/// <summary>
-	/// Blends the fingers of an avatar hand onto the shape of a grabbable, the way AutoHand does it: each
+	/// Blends the fingers of an avatar hand onto the shape of a grabbable: each
 	/// finger is bent step by step from its open pose to its closed pose, and the first bend whose tip
 	/// sphere overlaps the object wins. No analytic maths, only a physical sweep - that is what makes a
 	/// hand wrap around an edge while staying flat on a panel.

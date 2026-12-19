@@ -14,7 +14,6 @@
     "Nox.Controllers",
     "Nox.Nameplate",
     "Nox.CCK.Nameplate",
-    "AutoHandAssembly",
     "NaughtyAttributes.Core",
     "Nox.Players",
     "Nox.Entities",
@@ -25,7 +24,6 @@
     "Nox.UI.Runtime",
     "Nox.CCK.UI",
     "Nox.Avatars",
-    "Nox.Avatars.AutoHand",
     "Nox.Avatars.Parameters",
     "Nox.Users",
     "Nox.Avatars.Camera",
@@ -68,11 +66,6 @@
       "name": "rootmotion.finalik",
       "expression": "",
       "define": "HAS_FINALIK"
-    },
-    {
-      "name": "com.earnestrobot.autohand",
-      "expression": "",
-      "define": "HAS_AUTOHAND"
     }
   ],
   "noEngineReferences": false
