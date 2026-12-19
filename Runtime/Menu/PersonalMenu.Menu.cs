@@ -96,9 +96,32 @@ namespace Nox.XR.Menu {
 		public IMenu Menu
 			=> _menu;
 
-		/// <summary>Whether the menu is currently shown: the container is what the menu toggles.</summary>
-		public bool IsOpen
-			=> _container && _container.gameObject.activeSelf;
+		private Canvas _canvas;
+
+		/// <summary>
+		/// Canvas of the container: what is switched off to hide the menu. The UI hierarchy itself stays alive, so
+		/// showing the menu again only re-batches its canvas instead of re-enabling every text and repainting the
+		/// whole theme (a frame long enough to make the view jump in VR).
+		/// </summary>
+		private Canvas ContainerCanvas {
+			get {
+				if (!_canvas && _container)
+					_canvas = _container.GetComponentInParent<Canvas>();
+
+				return _canvas;
+			}
+		}
+
+		/// <summary>Whether the menu is currently shown: the canvas of the container is what the menu toggles.</summary>
+		public bool IsOpen {
+			get {
+				var canvas = ContainerCanvas;
+				if (canvas)
+					return canvas.enabled;
+
+				return _container && _container.gameObject.activeSelf;
+			}
+		}
 
 		/// <summary>Grabbable of the panel: what lets a hand carry it (found on this object).</summary>
 		private GrabbableBase Grabbable {
@@ -162,7 +185,10 @@ namespace Nox.XR.Menu {
 			if (IsOpen == value)
 				return;
 
-			if (_container)
+			var canvas = ContainerCanvas;
+			if (canvas)
+				canvas.enabled = value;
+			else if (_container)
 				_container.gameObject.SetActive(value);
 
 			if (_body)
@@ -305,11 +331,15 @@ namespace Nox.XR.Menu {
 			SetPose(target, _anchorRotation);
 		}
 
-		/// <summary>Move below which the panel is where it has to be: a tenth of a micrometre is invisible.</summary>
-		private const float PositionEpsilon = 1e-13f;
+		/// <summary>Move below which the panel is where it has to be: a tenth of a millimetre is invisible.</summary>
+		private const float POSITION_EPSILON = 1e-8f;
 
-		/// <summary>Same for the rotation: this dot product is far below a pixel of difference.</summary>
-		private const float RotationEpsilon = 1f - 1e-12f;
+		/// <summary>
+		/// Same for the rotation: a dot product this close to 1 is a thousandth of a degree. It has to stay above the
+		/// rounding noise of a unit quaternion, otherwise the dot of two identical rotations lands on either side of 1
+		/// and the pose is rewritten on every frame.
+		/// </summary>
+		private const float ROTATION_EPSILON = 1f - 1e-6f;
 
 		/// <summary>
 		/// Writes the pose of the panel, and only when it differs from the one it already has: the same write on every
@@ -318,8 +348,8 @@ namespace Nox.XR.Menu {
 		private void SetPose(Vector3 position, Quaternion rotation) {
 			var current = transform;
 
-			var unmoved = (position - current.position).sqrMagnitude < PositionEpsilon;
-			var unturned = Quaternion.Dot(rotation, current.rotation) > RotationEpsilon;
+			var unmoved = (position - current.position).sqrMagnitude < POSITION_EPSILON;
+			var unturned = Quaternion.Dot(rotation, current.rotation) > ROTATION_EPSILON;
 
 			if (unmoved && unturned)
 				return;
@@ -410,7 +440,7 @@ namespace Nox.XR.Menu {
 			if (Grabbable != null)
 				Grabbable.OnReleasedEvent.AddListener(OnGrabbableReleased);
 
-			BeforeRender.Subscribe(RenderCamera);
+			BeforeRender.Subscribe(RenderCamera, BeforeRenderPhase.Draw);
 		}
 
 		private void OnDisable() {

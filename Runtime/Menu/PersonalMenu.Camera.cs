@@ -34,6 +34,9 @@ namespace Nox.XR.Menu {
 
 		private bool _cameraEnabled;
 
+		/// <summary>Whether the preview camera was already taken out of the XR eyes.</summary>
+		private bool _eyeMaskApplied;
+
 		private float? _nearClipPlane;
 
 		string ICamera.Id
@@ -181,6 +184,8 @@ namespace Nox.XR.Menu {
 			if (!_cameraEnabled || _cameraView == null)
 				return;
 
+			ApplyEyeMask();
+
 			var anchor = ActiveAnchor;
 			var frame  = anchor.frame != null
 				? anchor.frame
@@ -191,6 +196,19 @@ namespace Nox.XR.Menu {
 
 			_cameraTexture.Ensure(_cameraWidth, _cameraHeight);
 			_cameraTexture.Render(_cameraView);
+		}
+
+		/// <summary>
+		/// Takes the preview camera out of the XR eyes, once, and only when it is still a stereo camera: it renders
+		/// into its own texture, so it must never render into an eye texture (which submits an extra XR frame and
+		/// makes the view shake while the menu is open).
+		/// </summary>
+		private void ApplyEyeMask() {
+			if (_eyeMaskApplied || !_cameraView.stereoEnabled)
+				return;
+
+			_eyeMaskApplied = true;
+			_cameraView.stereoTargetEye = StereoTargetEyeMask.None;
 		}
 
 		private void ReleaseCamera()
