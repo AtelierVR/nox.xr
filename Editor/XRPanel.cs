@@ -489,7 +489,7 @@ namespace Nox.XR.Editor {
 			// merged (the runtime declares one slot per role, all with the same placeholder pose,
 			// which would otherwise be a dozen identical lines).
 			foreach (var group in devices
-						.GroupBy(device => $"{device.Name}|{device.Characteristics}|{device.IsValid}|{device.IsTracked}|{device.TrackerCandidate}|{device.TrackerRejection}")
+						.GroupBy(device => $"{device.Name}|{device.Serial}|{device.Characteristics}|{device.IsValid}|{device.IsTracked}|{device.TrackerCandidate}|{device.TrackerRejection}")
 						.Select(group => new { Device = group.First(), Count = group.Count() })
 						.OrderByDescending(entry => entry.Device.TrackerCandidate)
 						.ThenByDescending(entry => entry.Device.IsTracked == true)

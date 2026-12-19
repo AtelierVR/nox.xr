@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Nox.CCK.Entities;
 using CalibrationService = Nox.XR.Calibration.Calibration;
@@ -71,7 +72,7 @@ namespace Nox.XR.Calibration {
 				FeaturesOf(device, rig.ToEntityRig()),
 				ReadPose, () => IsTracked(device),
 				id: id,
-				name: device.name,
+				name: NameOf(device),
 				manufacturer: device.manufacturer,
 				model: device.name,
 				readConnected: () => IsConnected(device),
@@ -85,6 +86,60 @@ namespace Nox.XR.Calibration {
 			=> string.IsNullOrEmpty(device.serialNumber)
 				? $"{device.name}#{index}"
 				: device.serialNumber;
+
+		private const uint TRACKER_ROLE_MASK = 0xFFF000u;
+
+		private static readonly (uint Bit, string Name)[] _trackerRoles = {
+			(0x1000u,   "Left Foot"),
+			(0x2000u,   "Right Foot"),
+			(0x4000u,   "Left Shoulder"),
+			(0x8000u,   "Right Shoulder"),
+			(0x10000u,  "Left Elbow"),
+			(0x20000u,  "Right Elbow"),
+			(0x40000u,  "Left Knee"),
+			(0x80000u,  "Right Knee"),
+			(0x100000u, "Waist"),
+			(0x200000u, "Chest"),
+			(0x400000u, "Camera"),
+			(0x800000u, "Keyboard")
+		};
+
+		/// <summary>
+		/// Name the diagnostics show for a device: the tracker role the runtime flags in the device characteristics (the
+		/// HTC tracker profile gives every slot the same model name and encodes the role in the upper bits), completed
+		/// by the serial number when the runtime gives one, so trackers, headset and controllers stay identifiable.
+		/// </summary>
+		private static string NameOf(InputDevice device) {
+			var role   = RoleOf(device);
+			var serial = device.serialNumber;
+			var name   = device.name;
+
+			if (!string.IsNullOrEmpty(role))
+				return string.IsNullOrEmpty(serial)
+					? role
+					: $"{role} [{serial}]";
+
+			if (string.IsNullOrEmpty(name))
+				return serial
+					?? string.Empty;
+
+			if (string.IsNullOrEmpty(serial) || string.Equals(name, serial, StringComparison.Ordinal))
+				return name;
+
+			return $"{name} [{serial}]";
+		}
+
+		private static string RoleOf(InputDevice device) {
+			var role = (uint)device.characteristics & TRACKER_ROLE_MASK;
+			if (role == 0u)
+				return null;
+
+			for (var i = 0; i < _trackerRoles.Length; i++)
+				if ((role & _trackerRoles[i].Bit) != 0u)
+					return _trackerRoles[i].Name;
+
+			return null;
+		}
 
 		/// <summary>
 		/// What the device can provide: pose and motion always, the buttons of a physical controller, and
