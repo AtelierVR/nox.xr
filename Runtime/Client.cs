@@ -184,10 +184,8 @@ namespace Nox.XR.Runtime {
 		public async UniTask Quit() {
 			Application.focusChanged -= OnApplicationFocusChanged;
 
-			if (!XRLoaderManager.IsRunning) {
-				CoreAPI.LoggerAPI.LogWarning("No XR initialized.");
+			if (!XRLoaderManager.IsRunning)
 				return;
-			}
 
 			XRInputs.DeviceConnected.RemoveListener(OnDeviceConnected);
 			XRInputs.DeviceDisconnected.RemoveListener(OnDeviceDisconnected);

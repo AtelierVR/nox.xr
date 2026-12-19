@@ -165,6 +165,7 @@ public partial class XRController : MonoBehaviour, IController, IControllerAvata
 			if (xr.eventSystem)
 				xr.eventSystem.enabled = true;
 
+			xr.gameObject.name = $"[{xr.GetType().Name}] {ComponentExtension.GetId(xr)}";
 			xr.gameObject.DontDestroyOnLoad();
 
 			if (!xr.avatarLoader) {
