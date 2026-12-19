@@ -295,14 +295,22 @@ namespace Nox.XR.Controller.V2 {
 		/// local player uses that entry and spawns with its avatar instead of the loading one.
 		/// </summary>
 		private static Identifier? SavedAvatar() {
-			var raw = Config.Load().Get<string>(new[] { "avatar", "id" });
-			return string.IsNullOrEmpty(raw)
-				? null
-				: Identifier.Parse(raw);
+			var raw = Config.Load().Get<string>("avatar");
+			if (string.IsNullOrEmpty(raw))
+				return null;
+
+			var identifier = Identifier.Parse(raw);
+			return identifier.IsValid()
+				? identifier.WithHash(null) 
+				: null;
 		}
 
-		private static string SavedAvatarHash()
-			=> Config.Load().Get<string>(new[] { "avatar", "hash" });
+		private static string SavedAvatarHash() {
+			var raw = Config.Load().Get<string>("avatar");
+			return string.IsNullOrEmpty(raw)
+				? null
+				: Identifier.Parse(raw).GetHash();
+		}
 
 		/// <summary>
 		/// Parents an avatar to the avatar container and configures it (tracking parameters, size).
