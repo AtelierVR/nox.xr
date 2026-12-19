@@ -4,6 +4,7 @@ using Nox.CCK.Utils;
 using Nox.XR.Loaders;
 using Nox.XR.Runtime.Loaders;
 using Nox.XR.Runtime.Settings;
+using Nox.XR.Runtime.Tracking;
 using Nox.XR.Trackers;
 using UnityEngine;
 using Logger = Nox.CCK.Utils.Logger;
@@ -35,6 +36,26 @@ namespace Nox.XR.Player {
 		[SerializeField, Tooltip("Generic part prefab instantiated for every other tracked rig.")]
 		private TrackedPart trackedPartTemplate;
 
+		private enum TrackerChangeKind : byte {
+			Registered,
+			Unregistered,
+			Tracking
+		}
+
+		private readonly struct PendingTrackerChange {
+			public readonly ITracker Tracker;
+			public readonly TrackerChangeKind Kind;
+			public readonly bool IsTracking;
+
+			public PendingTrackerChange(ITracker tracker, TrackerChangeKind kind, bool isTracking = false) {
+				Tracker = tracker;
+				Kind = kind;
+				IsTracking = isTracking;
+			}
+		}
+
+		private readonly Queue<PendingTrackerChange> _pending = new();
+
 		public Player Player {
 			get => player;
 			set => player = value;
@@ -50,6 +71,30 @@ namespace Nox.XR.Player {
 			XRLoaderManager.ProviderChanged.RemoveListener(OnLoaderChanged);
 			FullBodyTrackingSetting.Changed.RemoveListener(OnFullBodyTrackingChanged);
 			DetachProvider();
+			_pending.Clear();
+		}
+
+		private void Update() {
+			TrackerResolver.PollProviders();
+
+			var pending = _pending.Count;
+			for (var i = 0; i < pending; i++) {
+				var change = _pending.Dequeue();
+				switch (change.Kind) {
+					case TrackerChangeKind.Registered:
+						RegisterTracker(change.Tracker);
+						break;
+					case TrackerChangeKind.Unregistered:
+						RemovePart(change.Tracker);
+						break;
+					case TrackerChangeKind.Tracking:
+						if (change.IsTracking)
+							RegisterTracker(change.Tracker);
+						else
+							RemovePart(change.Tracker);
+						break;
+				}
+			}
 		}
 
 		private void OnFullBodyTrackingChanged(bool _)
@@ -121,7 +166,11 @@ namespace Nox.XR.Player {
 			}
 		}
 
-		private void OnTrackerRegistered(ITracker tracker) {
+		private void OnTrackerRegistered(ITracker tracker) 
+			=> _pending.Enqueue(new PendingTrackerChange(tracker, TrackerChangeKind.Registered));
+		
+
+		private void RegisterTracker(ITracker tracker) {
 			if (!player || tracker == null || !tracker.IsConnected || !tracker.IsTracking)
 				return;
 
@@ -155,14 +204,10 @@ namespace Nox.XR.Player {
 		/// is destroyed (its node must not stay in the tracking space), the part the prefab owns is only released.
 		/// </summary>
 		private void OnTrackerUnregistered(ITracker tracker)
-			=> RemovePart(tracker);
+			=> _pending.Enqueue(new PendingTrackerChange(tracker, TrackerChangeKind.Unregistered));
 
-		private void OnTrackerTracking(ITracker tracker, bool tracking) {
-			if (tracking)
-				OnTrackerRegistered(tracker);
-			else
-				RemovePart(tracker);
-		}
+		private void OnTrackerTracking(ITracker tracker, bool tracking)
+			=> _pending.Enqueue(new PendingTrackerChange(tracker, TrackerChangeKind.Tracking, tracking));
 
 		/// <summary>Unregisters the part of a tracker's rig, and destroys it unless it outlives its device.</summary>
 		private void RemovePart(ITracker tracker) {

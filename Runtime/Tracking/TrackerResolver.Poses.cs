@@ -1,8 +1,5 @@
-using System.Collections.Generic;
 using Nox.CCK.Entities;
-using Nox.CCK.XR;
 using CalibrationService = Nox.XR.Calibration.Calibration;
-using Nox.XR.Runtime.Loaders;
 using Nox.XR.Trackers;
 using UnityEngine;
 
@@ -23,12 +20,13 @@ namespace Nox.XR.Runtime.Tracking {
 		/// </para>
 		/// </summary>
 		public static bool TryGetPose(ushort rig, out TrackerPose pose) {
+			PollProviders();
+
 			// Loader-owned trackers first (HMD, controllers...): each runtime knows its own devices.
 			foreach (var trackers in Providers()) {
 				if (trackers == null || !trackers.IsAvailable)
 					continue;
 
-				trackers.Poll();
 				if (trackers.TryGetPose(rig, TrackerPoseMode.Calibrated, out pose)) {
 					pose = ToWorld(rig, pose);
 					return true;

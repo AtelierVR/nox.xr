@@ -15,6 +15,20 @@ namespace Nox.XR.Runtime.Tracking {
 		private static readonly List<ITrackerProvider> _providerCache = new();
 		private static int _trackersFrame = -1;
 		private static int _providersFrame = -1;
+		private static int _providersPolledFrame = -1;
+
+		/// <summary>Poll state-transition events at most once per Unity frame.</summary>
+		public static void PollProviders() {
+			var frame = Time.frameCount;
+			if (_providersPolledFrame == frame)
+				return;
+
+			_providersPolledFrame = frame;
+			foreach (var provider in Providers()) {
+				if (provider != null && provider.IsAvailable)
+					provider.Poll();
+			}
+		}
 
 		/// <summary>
 		/// Providers exposed by the loaded XR loaders, in loader order.
