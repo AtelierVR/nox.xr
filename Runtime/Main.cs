@@ -78,6 +78,7 @@ namespace Nox.XR.Runtime {
 				SettingAPI?.Add(setting);
 
 			TrackerWatcher.Initialize();
+			XRDisplayRate.Initialize();
 
 			RegisterIntegrations();
 		}
@@ -123,6 +124,7 @@ namespace Nox.XR.Runtime {
 			UnregisterIntegrations();
 
 			TrackerWatcher.Shutdown();
+			XRDisplayRate.Shutdown();
 
 			if (XRInputs.Provider == null)
 				XRInputs.DefaultProvider = null;

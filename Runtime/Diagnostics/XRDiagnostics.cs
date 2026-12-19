@@ -132,6 +132,7 @@ namespace Nox.XR.Runtime.Diagnostics {
 			public bool FullBodyTracking;
 			public float CalibrationRange;
 			public bool OneHandValidation;
+			public float DisplayRefreshRate;
 
 			/// <summary>State of every tracker provider of the loaded XR loaders (see <see cref="Nox.XR.Trackers.ITrackerProvider"/>).</summary>
 			public string[] TrackerProviders;
@@ -166,7 +167,10 @@ namespace Nox.XR.Runtime.Diagnostics {
 					sb.Append(indent).Append("trackers — ").Append(provider).AppendLine();
 				sb.Append(indent).Append("FBT: ").Append(FullBodyTracking)
 					.Append(", range: ").Append(CalibrationRange.ToString("0.###", CultureInfo.InvariantCulture))
-					.Append(" m, one-hand validation: ").Append(OneHandValidation);
+					.Append(" m, one-hand validation: ").Append(OneHandValidation).AppendLine();
+				sb.Append(indent).Append("display refresh: ").Append(DisplayRefreshRate > 0f
+					? DisplayRefreshRate.ToString("0.##", CultureInfo.InvariantCulture) + " Hz (XR headset)"
+					: "desktop monitor");
 				return sb.ToString();
 			}
 		}
@@ -354,6 +358,7 @@ namespace Nox.XR.Runtime.Diagnostics {
 				FullBodyTracking  = FullBodyTrackingSetting.Value,
 				CalibrationRange  = CalibrationRangeSetting.Value,
 				OneHandValidation = OneHandValidationSetting.Value,
+				DisplayRefreshRate = XRDisplayRate.Rate,
 				TrackerProviders  = TrackerResolver.Providers()
 					.Select(provider => provider == null ? "(null)" : $"{provider.Id}: {provider.Describe()}")
 					.ToArray()
@@ -387,7 +392,9 @@ namespace Nox.XR.Runtime.Diagnostics {
 						Bone    = m.Key.ToString(),
 						Tracker = m.Value.Id,
 						Distance = Vector3.Distance(
-							rig?.GetBone(m.Key)?.position ?? Vector3.zero,
+							rig != null
+								? CalibrationManager.CalibrationPoint(rig, m.Key)
+								: Vector3.zero,
 							m.Value.Position
 						)
 					})
